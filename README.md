@@ -9,7 +9,7 @@ flutter pub get && flutter run
 You don't need any codegen, backend or other setup. Hive stores plain maps, so there is no `build_runner` step.
 
 ```bash
-flutter test      # 50 unit, bloc and widget tests
+flutter test      # 51 unit, bloc and widget tests
 flutter analyze   # clean
 ```
 
@@ -54,7 +54,7 @@ lib/
         └── presentation/    # bloc/, pages/, widgets/
 ```
 
-Dependencies always point inward: presentation → domain ← data. Only `app/di/injection.dart` knows the concrete implementations.
+Dependencies always point inward: presentation → domain ← data. Only the DI modules (`core/di/injection_container.dart` + `features/*/di/`) know the concrete implementations.
 
 ### Constants
 Nothing user-facing or tunable is hard-coded in widgets or domain code. Everything lives in `lib/core/constants/`:
@@ -72,9 +72,17 @@ Nothing user-facing or tunable is hard-coded in widgets or domain code. Everythi
 Import the barrel file: `import '.../core/constants/constants.dart';`
 
 ### Dependency injection (get_it)
-* `initDependencies()` opens Hive and registers the data layer (repositories, feed, `IdGenerator`).
-* `registerDomainAndPresentation()` registers use cases and blocs. These depend only on repository interfaces, so tests register fakes for the data layer and reuse the real wiring.
-* Repositories and use cases are lazy singletons. App-wide blocs are factories, created once by the root `BlocProvider`s, which also close them. `OrderTicketCubit` is a `registerFactoryParam` keyed by symbol and side.
+```
+core/di/injection_container.dart     # `sl` + initDependencies(): orders the modules
+features/market/di/market_injection.dart
+features/watchlist/di/watchlist_injection.dart
+features/portfolio/di/portfolio_injection.dart
+features/trading/di/trading_injection.dart
+```
+* Each feature registers its own data sources, repositories, use cases and blocs against **interfaces**. Features consume each other only through those interfaces (for example, `PlaceOrder` gets `MarketRepository` and `HoldingsRepository` from the container).
+* Lifetimes: `HiveStorage` and `IdGenerator` are singletons; repositories, data sources and `PlaceOrder` are lazy singletons. App-wide blocs are factories, created once by the root `BlocProvider`s, which also close them. `HoldingsSortCubit` is a per-screen factory, and `OrderTicketCubit` is a `registerFactoryParam` keyed by symbol and side.
+* Classes take dependencies through constructors and never call `sl`. It is resolved only in `BlocProvider.create`.
+* Tests register fake repositories, then call `registerDomainAndPresentation()` to reuse the real wiring. `test/core/injection_container_test.dart` resolves every binding of the real container.
 
 ### Navigation (go_router)
 | Path | Screen |

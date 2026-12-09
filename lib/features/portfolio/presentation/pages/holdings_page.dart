@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
+import '../../../../core/di/injection_container.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../domain/entities/holding.dart';
 import '../../domain/services/portfolio_calculator.dart';
@@ -27,7 +28,7 @@ class HoldingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => HoldingsSortCubit(),
+      create: (_) => sl<HoldingsSortCubit>(),
       child: Scaffold(
         appBar: AppBar(title: const Text(AppStrings.holdingsTitle)),
         body: BlocBuilder<HoldingsCubit, Map<String, Holding>>(

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/constants.dart';
-import '../core/di/service_locator.dart';
+import '../core/di/injection_container.dart';
 import '../core/theme/app_theme.dart';
 import '../features/market/presentation/bloc/market_bloc.dart';
 import '../features/portfolio/presentation/bloc/holdings_cubit.dart';

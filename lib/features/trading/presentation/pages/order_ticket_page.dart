@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
-import '../../../../core/di/service_locator.dart';
+import '../../../../core/di/injection_container.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/router/app_navigation.dart';
 import '../../../../core/theme/app_theme.dart';

@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trade_021/app/app.dart';
-import 'package:trade_021/app/di/injection.dart';
 import 'package:trade_021/core/constants/constants.dart';
-import 'package:trade_021/core/di/service_locator.dart';
+import 'package:trade_021/core/di/injection_container.dart';
 import 'package:trade_021/core/money/money.dart';
 import 'package:trade_021/core/utils/id_generator.dart';
 import 'package:trade_021/features/market/domain/repositories/market_repository.dart';
