@@ -127,6 +127,97 @@ void main() {
     expect(find.text('+₹100.00'), findsWidgets); // row and summary agree
   });
 
+  /// Swipes a watchlist row off-screen and waits for the dismiss + resize
+  /// animations (and the resulting bloc update) to finish.
+  Future<void> swipeAway(WidgetTester tester, String symbol) async {
+    await tester.fling(find.text(symbol).first, const Offset(-600, 0), 1000);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('swipe to remove a stock, undo, and the snackbar expires', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const TradeApp());
+    await tick(tester);
+
+    await swipeAway(tester, 'SBIN');
+    expect(find.text(AppStrings.watchlistChip('Main', 1)), findsOneWidget);
+    expect(find.text(AppStrings.symbolRemoved('SBIN', 'Main')), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.undo));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.watchlistChip('Main', 2)), findsOneWidget);
+
+    // Remove again and leave it: the snackbar closes on its own.
+    await swipeAway(tester, 'SBIN');
+    expect(find.text(AppStrings.undo), findsOneWidget);
+    await tester.pump(AppDurations.undoSnackBar);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.undo), findsNothing);
+    expect(find.text(AppStrings.watchlistChip('Main', 1)), findsOneWidget);
+  });
+
+  testWidgets('reorder stocks by dragging the handle', (tester) async {
+    await tester.pumpWidget(const TradeApp());
+    await tick(tester);
+
+    double top(String symbol) => tester.getTopLeft(find.text(symbol).first).dy;
+    expect(top('ITC') < top('SBIN'), isTrue);
+
+    final rowHeight = top('SBIN') - top('ITC');
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byIcon(Icons.drag_handle).first),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(Offset(0, rowHeight * 0.2));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tick(tester);
+
+    expect(top('SBIN') < top('ITC'), isTrue);
+
+    // Each moved row still shows its own stock's ticks (no stale binding).
+    market
+      ..setPrice('SBIN', '900.00')
+      ..setPrice('ITC', '470.00');
+    await tick(tester);
+    double priceTop(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect((priceTop('₹900.00') - top('SBIN')).abs() < rowHeight / 2, isTrue);
+    expect((priceTop('₹470.00') - top('ITC')).abs() < rowHeight / 2, isTrue);
+  });
+
+  testWidgets('same stock shows one live price everywhere, and prices are '
+      'current after navigating away', (tester) async {
+    await tester.pumpWidget(const TradeApp());
+    await tick(tester);
+
+    market.setPrice('ITC', '475.55');
+    await tick(tester);
+    expect(find.text('₹475.55'), findsOneWidget); // Main watchlist
+
+    // Second watchlist containing ITC shows the identical price.
+    await tester.tap(find.text(AppStrings.watchlistChip('Also ITC', 1)));
+    await tick(tester);
+    expect(find.text('₹475.55'), findsOneWidget);
+
+    // Markets overview reads the same single source.
+    await tester.tap(find.text(AppStrings.navMarkets));
+    await tick(tester);
+    expect(find.text('₹475.55'), findsOneWidget);
+
+    // Ticks that arrive while another tab is open are shown on return.
+    await tester.tap(find.text(AppStrings.navOrders));
+    await tick(tester);
+    market.setPrice('ITC', '480.10');
+    await tick(tester);
+    await tester.tap(find.text(AppStrings.navMarkets));
+    await tick(tester);
+    expect(find.text('₹480.10'), findsOneWidget);
+    expect(find.text('₹475.55'), findsNothing);
+  });
+
   testWidgets('empty states', (tester) async {
     await tester.pumpWidget(const TradeApp());
     await tick(tester);

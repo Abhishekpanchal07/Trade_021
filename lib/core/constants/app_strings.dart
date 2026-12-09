@@ -56,6 +56,9 @@ abstract final class AppStrings {
   static String deleteWatchlistMessage(int count) =>
       'Its $count stock(s) will be removed from this list. '
       'Holdings are not affected.';
+  static const watchlistEditHint =
+      'Hold a row or drag ≡ to reorder · swipe left to remove';
+  static String reorderSymbol(String symbol) => 'Reorder $symbol';
   static String symbolRemoved(String symbol, String list) =>
       '$symbol removed from $list';
   static String addTo(String list) => 'Add to $list';

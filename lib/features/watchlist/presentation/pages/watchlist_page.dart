@@ -229,6 +229,9 @@ class _WatchlistBody extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(AppStrings.symbolRemoved(symbol, watchlist.name)),
+          duration: AppDurations.undoSnackBar,
+          // Snackbars with an action persist by default; let this one expire.
+          persist: false,
           action: SnackBarAction(
             label: AppStrings.undo,
             onPressed: () => bloc.add(
@@ -254,51 +257,101 @@ class _WatchlistBody extends StatelessWidget {
       );
     }
 
+    final theme = Theme.of(context);
     final market = context.read<MarketBloc>().state;
-    final colors = Theme.of(context).colorScheme;
-    final divider = Theme.of(context).dividerColor;
-    return ReorderableListView.builder(
-      buildDefaultDragHandles: false,
-      itemCount: watchlist.symbols.length,
-      onReorderItem: (oldIndex, newIndex) => context.read<WatchlistBloc>().add(
-        WatchlistSymbolMoved(watchlist.id, oldIndex, newIndex),
-      ),
-      itemBuilder: (context, index) {
-        final symbol = watchlist.symbols[index];
-        // Key by watchlist + symbol (never by index): the row's widget state
-        // and its price subscription follow the stock when it moves.
-        final key = ValueKey('${watchlist.id}/$symbol');
-        return Dismissible(
-          key: key,
-          direction: DismissDirection.endToStart,
-          background: Container(
-            color: colors.errorContainer,
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: AppDimens.space20),
-            child: Icon(Icons.delete_outline, color: colors.onErrorContainer),
+    final colors = theme.colorScheme;
+    final divider = theme.dividerColor;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.space12,
+            vertical: AppDimens.space6,
           ),
-          onDismissed: (_) => _remove(context, symbol),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: divider, width: AppDimens.hairline),
-              ),
+          child: Text(
+            AppStrings.watchlistEditHint,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
             ),
-            child: StockQuoteRow(
-              symbol: symbol,
-              name: market.stockFor(symbol)?.name,
-              onTap: () => context.openOrderTicket(symbol),
-              trailing: ReorderableDragStartListener(
-                index: index,
-                child: const Padding(
-                  padding: EdgeInsets.only(left: AppDimens.space8),
-                  child: Icon(Icons.drag_handle),
+          ),
+        ),
+        Expanded(
+          child: ReorderableListView.builder(
+            buildDefaultDragHandles: false,
+            itemCount: watchlist.symbols.length,
+            onReorderItem: (oldIndex, newIndex) => context
+                .read<WatchlistBloc>()
+                .add(WatchlistSymbolMoved(watchlist.id, oldIndex, newIndex)),
+            itemBuilder: (context, index) {
+              final symbol = watchlist.symbols[index];
+              // Key by watchlist + symbol (never by index): the row's widget
+              // state and its price subscription follow the stock when it
+              // moves.
+              final key = ValueKey('${watchlist.id}/$symbol');
+              return Dismissible(
+                key: key,
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  color: colors.errorContainer,
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.only(right: AppDimens.space20),
+                  child: Icon(
+                    Icons.delete_outline,
+                    color: colors.onErrorContainer,
+                  ),
                 ),
-              ),
-            ),
+                onDismissed: (_) => _remove(context, symbol),
+                // Long-press anywhere on the row starts a drag; the handle
+                // starts one immediately.
+                child: ReorderableDelayedDragStartListener(
+                  index: index,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: divider,
+                          width: AppDimens.hairline,
+                        ),
+                      ),
+                    ),
+                    child: StockQuoteRow(
+                      symbol: symbol,
+                      name: market.stockFor(symbol)?.name,
+                      onTap: () => context.openOrderTicket(symbol),
+                      trailing: _DragHandle(symbol: symbol, index: index),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ],
     );
   }
+}
+
+/// Drag handle at the end of a watchlist row; starts a reorder immediately.
+class _DragHandle extends StatelessWidget {
+  const _DragHandle({required this.symbol, required this.index});
+
+  final String symbol;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) => ReorderableDragStartListener(
+    index: index,
+    child: Tooltip(
+      message: AppStrings.reorderSymbol(symbol),
+      child: const Padding(
+        padding: EdgeInsets.only(
+          left: AppDimens.space8,
+          top: AppDimens.space4,
+          bottom: AppDimens.space4,
+        ),
+        child: Icon(Icons.drag_handle),
+      ),
+    ),
+  );
 }

@@ -8,4 +8,7 @@ abstract final class AppDurations {
 
   /// Mock feed timer interval (about one frame).
   static const Duration feedWakeInterval = Duration(milliseconds: 16);
+
+  /// How long the "removed · UNDO" snackbar stays on screen.
+  static const Duration undoSnackBar = Duration(seconds: 2);
 }
