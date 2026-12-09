@@ -9,7 +9,7 @@ flutter pub get && flutter run
 You don't need any codegen, backend or other setup. Hive stores plain maps, so there is no `build_runner` step.
 
 ```bash
-flutter test      # 51 unit, bloc and widget tests
+flutter test      # 54 unit, bloc and widget tests
 flutter analyze   # clean under strict lints (see analysis_options.yaml)
 ```
 
@@ -112,6 +112,9 @@ Unknown paths show an error page; an unknown symbol or order id shows an inline 
 * The feed pauses while the app is backgrounded and resyncs its snapshot on resume.
 
 ### Watchlists
+* **Using it**: switch lists with the chips under the app bar; create, rename or delete from the ⋮ menu (delete asks for confirmation); add stocks with the ＋ icon, which opens a picker of the 10 stocks.
+* **Reorder**: drag the ≡ handle, or long-press anywhere on a row and drag.
+* **Remove**: swipe a row to the left. A snackbar offers **UNDO** for 2 seconds (`AppDurations.undoSnackBar`) and puts the stock back at its old position. A hint line above the list explains both gestures.
 * Rows store **symbols only**; prices are always looked up live by symbol. Row keys are `watchlistId/symbol`, so:
   * reordering moves a row's subscription and flash state with its stock;
   * a removed stock's row is disposed, so it receives no more updates;
@@ -142,6 +145,24 @@ Unknown paths show an error page; an unknown symbol or order id shows an inline 
 * Corrupt or foreign Hive records are skipped, not fatal. Watchlist symbols that are no longer tradable are dropped on load.
 * Expected failures (`ValidationFailure`, `InsufficientFundsFailure`, …) are typed and shown inline or in a snackbar. Storage failures surface as messages.
 * Unknown routes, symbols or order ids show an error page or empty state, not a crash.
+
+## Requirement scenarios covered by tests
+| Scenario | Test |
+| --- | --- |
+| Watchlists, their stocks and order survive a restart | `watchlist_bloc_test.dart` |
+| A reordered row keeps showing its own stock's ticks | `app_flow_test.dart` (drag reorder) |
+| Swipe to remove, undo, and the snackbar expires | `app_flow_test.dart` |
+| The same stock in two watchlists and on Markets shows one price | `app_flow_test.dart` |
+| Prices are current after navigating away and back | `app_flow_test.dart` |
+| A tick rebuilds only that symbol's cells | `market_feed_test.dart` |
+| Ticket LTP and order value update live; digits only; done key never submits | `app_flow_test.dart` |
+| Over-balance buy and over-held sell are blocked | `order_validator_test.dart`, `place_order_test.dart` |
+| Fill at LTP at execution; average cost update; sell to zero removes the holding | `place_order_test.dart` |
+| No floating-point drift (`0.1 + 0.2 == 0.3`) | `money_test.dart` |
+| Summary equals sum of rows; P&L sort reorders as prices cross | `portfolio_calculator_test.dart` |
+
+## Known limitations
+* An order saves the wallet, holdings and order history as three separate local writes. If the app is killed between them, they could disagree. A real backend would do this in one transaction.
 
 ## Assumptions
 * Market orders only, always filled in full at the LTP. No fees or slippage.
