@@ -1,0 +1,37 @@
+import '../../../../core/storage/hive_storage.dart';
+import '../../domain/entities/watchlist.dart';
+
+/// Hive (de)serialisation for [Watchlist].
+abstract final class WatchlistModel {
+  static Map<String, Object> toMap(Watchlist w) => {
+        'id': w.id,
+        'name': w.name,
+        'symbols': w.symbols,
+        'createdAtMs': w.createdAt.millisecondsSinceEpoch,
+      };
+
+  /// Returns `null` for malformed records. Symbols not in [knownSymbols]
+  /// (e.g. a delisted stock) and duplicates are dropped.
+  static Watchlist? fromMap(Object? raw, Set<String> knownSymbols) {
+    final m = asStringMap(raw);
+    if (m == null) return null;
+    final id = m['id'];
+    final name = m['name'];
+    final symbols = m['symbols'];
+    final created = m['createdAtMs'];
+    if (id is! String || name is! String || symbols is! List || created is! int) {
+      return null;
+    }
+    final seen = <String>{};
+    final cleaned = [
+      for (final s in symbols)
+        if (s is String && knownSymbols.contains(s) && seen.add(s)) s,
+    ];
+    return Watchlist(
+      id: id,
+      name: name,
+      symbols: List.unmodifiable(cleaned),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(created),
+    );
+  }
+}
