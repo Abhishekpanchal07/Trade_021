@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/money/money.dart';
 import '../../domain/entities/stock.dart';
 import '../../domain/entities/tick_rate.dart';
@@ -77,7 +79,7 @@ class MockMarketFeed {
     if (_timer != null || _controller.isClosed) return;
     _lastWake = _clock();
     _owedTicks = 0;
-    _timer = Timer.periodic(_wakeInterval, (_) => _onWake());
+    _timer = Timer.periodic(_wakeInterval, (_) => onWake());
   }
 
   void stop() {
@@ -90,9 +92,12 @@ class MockMarketFeed {
     await _controller.close();
   }
 
-  void _onWake() {
+  /// Emits the ticks owed since the last wake-up. Called by the timer;
+  /// public for deterministic tests with an injected clock.
+  @visibleForTesting
+  void onWake() {
     final now = _clock();
-    final elapsedUs = now.difference(_lastWake!).inMicroseconds;
+    final elapsedUs = now.difference(_lastWake ??= now).inMicroseconds;
     _lastWake = now;
     if (elapsedUs <= 0) return;
 
