@@ -11,6 +11,10 @@ abstract final class AppDimens {
   static const double space24 = 24;
   static const double space32 = 32;
 
+  /// Vertical padding inside primary (full-width) buttons. Height comes from
+  /// this padding plus the label, so it grows with the user's text size.
+  static const double primaryButtonVerticalPadding = space16;
+
   // Radii
   static const double radiusSmall = 4;
 
@@ -26,7 +30,6 @@ abstract final class AppDimens {
   static const double quoteRowHeight = 60;
   static const double chipBarHeight = 48;
   static const double sortBarHeight = 44;
-  static const double primaryButtonHeight = 48;
   static const double sideBadgeWidth = 44;
   static const double progressStroke = 2;
   static const double hairline = 0.5;
@@ -37,6 +40,9 @@ abstract final class AppDimens {
   static const double pickerSheetMax = 0.95;
 
   static const int errorMaxLines = 2;
-  static const int quantityInputMaxLength = 12;
+  /// One digit more than the largest allowed quantity (1,00,000), so typing
+  /// past the limit shows the "Maximum … shares" error instead of the field
+  /// silently refusing keys.
+  static const int quantityInputMaxLength = 7;
   static const int shortIdLength = 8;
 }

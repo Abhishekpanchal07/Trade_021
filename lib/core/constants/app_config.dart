@@ -36,6 +36,10 @@ abstract final class AppConfig {
   // Watchlists
   static const int maxWatchlistNameLength = 24;
   static const int maxWatchlists = 20;
+
+  /// Characters allowed in a watchlist name: letters, digits, spaces and
+  /// `& - _ . ' ( ) /`. Blocks emoji, line breaks and control characters.
+  static const String watchlistNameAllowedChars = r"[A-Za-z0-9 &\-_.'()/]";
   static const List<String> starterWatchlistSymbols = [
     'RELIANCE',
     'TCS',

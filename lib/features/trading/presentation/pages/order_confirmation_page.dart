@@ -37,11 +37,19 @@ class OrderConfirmationPage extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppDimens.space16),
-          child: FilledButton(
-            onPressed: () => context.canPop()
-                ? context.pop()
-                : context.go(RoutePaths.watchlist),
-            child: const Text(AppStrings.done),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDimens.primaryButtonVerticalPadding,
+                ),
+              ),
+              onPressed: () => context.canPop()
+                  ? context.pop()
+                  : context.go(RoutePaths.watchlist),
+              child: const Text(AppStrings.done),
+            ),
           ),
         ),
       ),

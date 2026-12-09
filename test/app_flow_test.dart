@@ -71,9 +71,15 @@ void main() {
     expect(find.text(AppStrings.marketPriceLtp), findsOneWidget);
 
     final qty = find.byType(TextField);
-    await tester.enterText(qty, '1.5');
+    String fieldText() => tester.widget<TextField>(qty).controller!.text;
+
+    // Only digits get in: letters, signs and decimal points are dropped.
+    await tester.enterText(qty, 'abc');
     await tick(tester);
-    expect(find.text(AppStrings.quantityWhole), findsOneWidget);
+    expect(fieldText(), isEmpty);
+    await tester.enterText(qty, '-1.5x');
+    await tick(tester);
+    expect(fieldText(), '15');
 
     await tester.enterText(qty, '0');
     await tick(tester);
@@ -91,6 +97,13 @@ void main() {
     market.setPrice('ITC', '471.05');
     await tick(tester);
     expect(find.text('₹4,710.50'), findsOneWidget);
+
+    // The keyboard's done/✓ key only closes the keyboard: no order placed.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tick(tester);
+    expect(find.text(AppStrings.orderExecuted), findsNothing);
+    expect(sl<OrderRepository>().orders, isEmpty);
+    expect(find.text(AppStrings.marketPriceLtp), findsOneWidget);
 
     await tester.tap(find.text(AppStrings.submitLabel(AppStrings.buy, '10')));
     await tick(tester);

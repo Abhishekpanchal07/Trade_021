@@ -59,6 +59,8 @@ abstract final class AppStrings {
 
   // Watchlist validation
   static const nameEmpty = 'Name cannot be empty';
+  static const nameInvalidChars =
+      "Use letters, numbers, spaces and & - _ . ' ( ) / only";
   static String nameTooLong(int max) => 'Name must be at most $max characters';
   static String nameExists(String name) =>
       'A watchlist named "$name" already exists';

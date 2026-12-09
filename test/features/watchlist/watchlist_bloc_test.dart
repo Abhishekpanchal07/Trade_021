@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
+import 'package:trade_021/core/constants/app_strings.dart';
 import 'package:trade_021/features/market/data/datasources/stock_catalog.dart';
 import 'package:trade_021/features/watchlist/data/repositories/watchlist_repository_impl.dart';
 import 'package:trade_021/features/watchlist/presentation/bloc/watchlist_bloc.dart';
@@ -89,6 +90,10 @@ void main() {
 
     s = await send(bloc, const WatchlistCreated('   '));
     expect(s.message, contains('empty'));
+
+    s = await send(bloc, const WatchlistCreated('Tech 🚀'));
+    expect(s.message, AppStrings.nameInvalidChars);
+    expect(s.watchlists, hasLength(1));
     await bloc.close();
   });
 

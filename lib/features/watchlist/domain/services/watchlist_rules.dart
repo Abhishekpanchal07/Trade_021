@@ -7,6 +7,9 @@ abstract final class WatchlistRules {
   static const int maxNameLength = AppConfig.maxWatchlistNameLength;
   static const int maxWatchlists = AppConfig.maxWatchlists;
 
+  static final _validName =
+      RegExp('^(?:${AppConfig.watchlistNameAllowedChars})+\$');
+
   /// Returns the normalised name, or throws [ValidationFailure].
   ///
   /// [excludingId] is the watchlist being renamed (it may keep its own name).
@@ -17,6 +20,9 @@ abstract final class WatchlistRules {
   }) {
     final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (name.isEmpty) throw const ValidationFailure(AppStrings.nameEmpty);
+    if (!_validName.hasMatch(name)) {
+      throw const ValidationFailure(AppStrings.nameInvalidChars);
+    }
     if (name.length > maxNameLength) {
       throw ValidationFailure(AppStrings.nameTooLong(maxNameLength));
     }

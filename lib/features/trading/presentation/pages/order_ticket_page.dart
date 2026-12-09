@@ -85,20 +85,29 @@ class _OrderTicketViewState extends State<_OrderTicketView> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(symbol)),
-        body: ListView(
-          padding: const EdgeInsets.all(AppDimens.space16),
-          children: [
-            const _QuoteHeader(),
-            const SizedBox(height: AppDimens.space16),
-            const _SideSelector(),
-            const SizedBox(height: AppDimens.space16),
-            _QuantityField(controller: _quantity, onSet: _setQuantity),
-            const SizedBox(height: AppDimens.space16),
-            const _OrderSummary(),
-            const SizedBox(height: AppDimens.space8),
-            Text(AppStrings.marketOrderNote,
-                style: Theme.of(context).textTheme.bodySmall),
-          ],
+        // Tapping outside the field or scrolling closes the keyboard. Neither
+        // (nor the keyboard's done key) ever submits: only the button does.
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.all(AppDimens.space16),
+            children: [
+              const _QuoteHeader(),
+              const SizedBox(height: AppDimens.space16),
+              const _SideSelector(),
+              const SizedBox(height: AppDimens.space16),
+              _QuantityField(controller: _quantity, onSet: _setQuantity),
+              const SizedBox(height: AppDimens.space16),
+              const _OrderSummary(),
+              const SizedBox(height: AppDimens.space8),
+              Text(
+                AppStrings.marketOrderNote,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
         ),
         bottomNavigationBar: const _SubmitBar(),
       ),
@@ -121,9 +130,12 @@ class _QuoteHeader extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(name,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant)),
+              child: Text(
+                name,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -131,8 +143,10 @@ class _QuoteHeader extends StatelessWidget {
                 LtpText(quote: quote, style: theme.textTheme.headlineSmall),
                 Padding(
                   padding: const EdgeInsets.only(right: AppDimens.space6),
-                  child: SignedChangeText.forQuote(quote,
-                      style: theme.textTheme.bodyMedium),
+                  child: SignedChangeText.forQuote(
+                    quote,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ),
               ],
             ),
@@ -188,12 +202,17 @@ class _QuantityField extends StatelessWidget {
       controller: controller,
       enabled: enabled,
       autofocus: true,
-      keyboardType: TextInputType.number,
-      // Deliberately permissive: we accept '-', '.' etc. so we can explain
-      // *why* the input is invalid instead of silently swallowing keys.
+      // Whole shares only: the keyboard offers digits and the formatter
+      // drops anything else (letters, '-', '.', ',', spaces, pasted text).
+      keyboardType: const TextInputType.numberWithOptions(
+        signed: false,
+        decimal: false,
+      ),
       inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(AppDimens.quantityInputMaxLength),
       ],
+      textInputAction: TextInputAction.done,
       style: numericStyle(context),
       decoration: InputDecoration(
         labelText: AppStrings.quantityLabel,
@@ -221,7 +240,9 @@ class _QuantityField extends StatelessWidget {
         ),
       ),
       onChanged: context.read<OrderTicketCubit>().quantityChanged,
-      onSubmitted: (_) => context.read<OrderTicketCubit>().submit(),
+      // The keyboard's done/✓ key only closes the keyboard; placing an order
+      // always requires tapping the BUY/SELL button.
+      onSubmitted: (_) => FocusScope.of(context).unfocus(),
     );
   }
 }
@@ -239,16 +260,23 @@ class _OrderSummary extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.space16, vertical: AppDimens.space8),
+          horizontal: AppDimens.space16,
+          vertical: AppDimens.space8,
+        ),
         child: Column(
           children: [
             _SummaryRow(AppStrings.marketPriceLtp, money(state.ltp)),
-            _SummaryRow(AppStrings.orderValue, money(state.orderValue),
-                emphasize: true),
+            _SummaryRow(
+              AppStrings.orderValue,
+              money(state.orderValue),
+              emphasize: true,
+            ),
             const Divider(),
             _SummaryRow(AppStrings.availableBalance, money(state.balance)),
             _SummaryRow(
-                AppStrings.sharesHeld, Formatters.quantity(state.heldQuantity)),
+              AppStrings.sharesHeld,
+              Formatters.quantity(state.heldQuantity),
+            ),
             _SummaryRow(
               isBuy ? AppStrings.balanceAfterBuy : AppStrings.balanceAfterSell,
               money(state.projectedBalance),
@@ -307,8 +335,12 @@ class _SubmitBar extends StatelessWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppDimens.space16, AppDimens.space8,
-            AppDimens.space16, AppDimens.space12),
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.space16,
+          AppDimens.space8,
+          AppDimens.space16,
+          AppDimens.space12,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -323,9 +355,13 @@ class _SubmitBar extends StatelessWidget {
               ),
             SizedBox(
               width: double.infinity,
-              height: AppDimens.primaryButtonHeight,
               child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: color),
+                style: FilledButton.styleFrom(
+                  backgroundColor: color,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppDimens.primaryButtonVerticalPadding,
+                  ),
+                ),
                 onPressed: canSubmit
                     ? () => context.read<OrderTicketCubit>().submit()
                     : null,
@@ -333,7 +369,8 @@ class _SubmitBar extends StatelessWidget {
                     ? const SizedBox.square(
                         dimension: AppDimens.iconProgress,
                         child: CircularProgressIndicator(
-                            strokeWidth: AppDimens.progressStroke),
+                          strokeWidth: AppDimens.progressStroke,
+                        ),
                       )
                     : Text(label),
               ),
