@@ -23,7 +23,7 @@ class FakeIdGenerator implements IdGenerator {
 /// Market repository whose prices are set by the test.
 class FakeMarketRepository implements MarketRepository {
   FakeMarketRepository([List<Stock>? stocks])
-      : _stocks = stocks ?? StockCatalog.all {
+    : _stocks = stocks ?? StockCatalog.all {
     for (final s in _stocks) {
       _quotes[s.symbol] = Quote(
         symbol: s.symbol,

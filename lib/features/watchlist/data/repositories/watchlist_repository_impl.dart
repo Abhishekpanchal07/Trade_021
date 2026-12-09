@@ -32,7 +32,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     for (final key in _box.keys) {
       final w = WatchlistModel.fromMap(_box.get(key), _knownSymbols);
       if (w == null) {
-        debugPrint(AppStrings.skippedRecord('watchlist', key));
+        debugPrint(AppStrings.skippedRecord(AppStrings.recordWatchlist, key));
         continue;
       }
       lists.add(w);

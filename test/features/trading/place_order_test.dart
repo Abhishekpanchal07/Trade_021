@@ -25,8 +25,10 @@ void main() {
     walletBox = await hive.box('wallet');
     holdingsBox = await hive.box('holdings');
     ordersBox = await hive.box('orders');
-    wallet =
-        WalletRepositoryImpl(walletBox, initialBalance: Money.rupees(10000));
+    wallet = WalletRepositoryImpl(
+      walletBox,
+      initialBalance: const Money.rupees(10000),
+    );
     holdings = HoldingsRepositoryImpl(holdingsBox);
     orders = OrderRepositoryImpl(ordersBox);
     placeOrder = PlaceOrder(
@@ -77,8 +79,10 @@ void main() {
   test('buy beyond balance is rejected and changes nothing', () async {
     market.setPrice('LT', '3655.00');
     await expectLater(
-        placeOrder(buy('LT', 3)), throwsA(isA<InsufficientFundsFailure>()));
-    expect(wallet.balance, Money.rupees(10000));
+      placeOrder(buy('LT', 3)),
+      throwsA(isA<InsufficientFundsFailure>()),
+    );
+    expect(wallet.balance, const Money.rupees(10000));
     expect(holdings.holdings, isEmpty);
     expect(orders.orders, isEmpty);
   });
@@ -90,16 +94,20 @@ void main() {
       placeOrder(buy('SBIN', 6)).then((_) => true, onError: (_) => false),
     ]);
     expect(results.where((ok) => ok).length, 1);
-    expect(wallet.balance, Money.rupees(4000));
+    expect(wallet.balance, const Money.rupees(4000));
   });
 
   test('sell more than held is rejected', () async {
     market.setPrice('ITC', '100.00');
     await placeOrder(buy('ITC', 2));
-    await expectLater(placeOrder(sell('ITC', 3)),
-        throwsA(isA<InsufficientHoldingsFailure>()));
-    await expectLater(placeOrder(sell('TCS', 1)),
-        throwsA(isA<InsufficientHoldingsFailure>()));
+    await expectLater(
+      placeOrder(sell('ITC', 3)),
+      throwsA(isA<InsufficientHoldingsFailure>()),
+    );
+    await expectLater(
+      placeOrder(sell('TCS', 1)),
+      throwsA(isA<InsufficientHoldingsFailure>()),
+    );
   });
 
   test('selling to zero removes the holding and books P&L', () async {
@@ -120,7 +128,7 @@ void main() {
     final w = WalletRepositoryImpl(await hive.reopen(walletBox));
     final h = HoldingsRepositoryImpl(await hive.reopen(holdingsBox));
     final o = OrderRepositoryImpl(await hive.reopen(ordersBox));
-    expect(w.balance, Money.rupees(9800));
+    expect(w.balance, const Money.rupees(9800));
     expect(h.holdingFor('ITC')!.quantity, 2);
     expect(o.orders, hasLength(1));
   });

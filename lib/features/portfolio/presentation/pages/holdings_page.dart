@@ -1,12 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../market/presentation/bloc/market_bloc.dart';
 import '../../domain/entities/holding.dart';
 import '../../domain/services/portfolio_calculator.dart';
-import '../../../market/presentation/bloc/market_bloc.dart';
 import '../bloc/holdings_cubit.dart';
 import '../bloc/holdings_sort_cubit.dart';
 import '../widgets/holding_row.dart';
@@ -26,33 +27,31 @@ class HoldingsPage extends StatelessWidget {
   const HoldingsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<HoldingsSortCubit>(),
-      child: Scaffold(
-        appBar: AppBar(title: const Text(AppStrings.holdingsTitle)),
-        body: BlocBuilder<HoldingsCubit, Map<String, Holding>>(
-          builder: (context, holdings) {
-            if (holdings.isEmpty) {
-              return const EmptyState(
-                icon: Icons.pie_chart_outline,
-                title: AppStrings.noHoldings,
-                message: AppStrings.noHoldingsMessage,
-              );
-            }
-            return Column(
-              children: [
-                PortfolioSummaryCard(holdings: holdings),
-                const SortBar(),
-                const Divider(height: AppDimens.divider),
-                Expanded(child: _HoldingsList(holdings: holdings)),
-              ],
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<HoldingsSortCubit>(),
+    child: Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.holdingsTitle)),
+      body: BlocBuilder<HoldingsCubit, Map<String, Holding>>(
+        builder: (context, holdings) {
+          if (holdings.isEmpty) {
+            return const EmptyState(
+              icon: Icons.pie_chart_outline,
+              title: AppStrings.noHoldings,
+              message: AppStrings.noHoldingsMessage,
             );
-          },
-        ),
+          }
+          return Column(
+            children: [
+              PortfolioSummaryCard(holdings: holdings),
+              const SortBar(),
+              const Divider(height: AppDimens.divider),
+              Expanded(child: _HoldingsList(holdings: holdings)),
+            ],
+          );
+        },
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _HoldingsList extends StatelessWidget {
@@ -93,15 +92,8 @@ class _SymbolOrder {
   final List<String> symbols;
 
   @override
-  bool operator ==(Object other) {
-    if (other is! _SymbolOrder || other.symbols.length != symbols.length) {
-      return false;
-    }
-    for (var i = 0; i < symbols.length; i++) {
-      if (other.symbols[i] != symbols[i]) return false;
-    }
-    return true;
-  }
+  bool operator ==(Object other) =>
+      other is _SymbolOrder && listEquals(other.symbols, symbols);
 
   @override
   int get hashCode => Object.hashAll(symbols);

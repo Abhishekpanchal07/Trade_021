@@ -10,7 +10,7 @@ You don't need any codegen, backend or other setup. Hive stores plain maps, so t
 
 ```bash
 flutter test      # 51 unit, bloc and widget tests
-flutter analyze   # clean
+flutter analyze   # clean under strict lints (see analysis_options.yaml)
 ```
 
 ## Stack
@@ -122,13 +122,21 @@ Unknown paths show an error page; an unknown symbol or order id shows an inline 
 ### Orders
 * `PlaceOrder` reads the LTP **at execution time** from the repository, never the price shown in the UI. It runs inside a `SerialExecutor`, so two rapid submits can't both pass the same balance check (there is a test for this).
 * `OrderValidator` is shared by the ticket (live inline errors) and the use case (authoritative check).
-* Quantity input is deliberately permissive, so the ticket can explain *why* an input is wrong (fractional, negative, zero, non-numeric, over the limit) instead of silently ignoring keystrokes.
+* The quantity field accepts digits only (number keyboard plus a digits-only formatter). Empty, zero and over-limit input still get an inline message; the field allows one digit past the 1,00,000 limit so that message can appear.
+* The keyboard's done key, tapping outside the field and scrolling only close the keyboard. An order is placed only from the BUY/SELL button.
+* Derived ticket values (parsed quantity, validation, order value, max quantity) are cached per state with `late final`, so a price tick does the work once however many widgets read it.
 * A sell credits the wallet with the proceeds and records realised P&L on the order.
 
 ### Holdings
 * The holdings list, the summary card and the sort order all derive from the **same `MarketBloc` state**. In any frame, the summary equals the sum of the rows.
 * The list rebuilds only when the *sorted order* changes, for example when a row crosses from loss to gain. Each row rebuilds on its own ticks.
 * Sorting: P&L (default, high to low), value or symbol. Tap the active chip to flip direction. Ties break on symbol, so equal rows don't flicker.
+
+### Code quality
+* `analysis_options.yaml` enables strict casts and raw types, plus lints for `const` everywhere, unawaited futures, unclosed streams and subscriptions, `BuildContext` across async gaps, import ordering and more. The project analyzes with zero issues.
+* No string, colour, size, duration, font weight or button value is written inline in widgets or domain code; all of them live in `lib/core/constants/`.
+* Regular expressions used on hot paths (quantity parsing, money parsing, name rules) are compiled once as `static final` fields.
+* Unexpected errors in blocs are reported through `addError` rather than swallowed; users still see a friendly message.
 
 ### Error handling
 * Corrupt or foreign Hive records are skipped, not fatal. Watchlist symbols that are no longer tradable are dropped on load.

@@ -31,7 +31,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     required this._holdings,
     required this._placeOrder,
   }) : super(
-         OrderTicketState.initial(
+         OrderTicketState(
            symbol: symbol,
            stockName: _market.stockFor(symbol)?.name,
            side: initialSide,
@@ -69,12 +69,6 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     ),
   );
 
-  /// Fills the largest quantity currently allowed (balance- or holding-bound).
-  void useMaxQuantity() {
-    final max = state.maxQuantity;
-    if (max > 0) quantityChanged('$max');
-  }
-
   Future<void> submit() async {
     // Surface any hidden validation error if the user taps submit early.
     emit(state.copyWith(quantityTouched: true));
@@ -98,7 +92,10 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
       emit(
         state.copyWith(status: TicketStatus.editing, submitError: f.message),
       );
-    } catch (e) {
+    } catch (error, stackTrace) {
+      // Unexpected (a bug, not a business rule): report it through the bloc
+      // error channel, and show the user a generic message.
+      addError(error, stackTrace);
       if (isClosed) return;
       emit(
         state.copyWith(

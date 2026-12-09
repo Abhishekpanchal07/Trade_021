@@ -2,39 +2,26 @@ part of 'order_ticket_cubit.dart';
 
 enum TicketStatus { editing, submitting, success }
 
+/// Immutable ticket state.
+///
+/// Derived values (parsed quantity, validation, projected value, max quantity)
+/// are computed lazily and cached per instance with `late final`. Several
+/// widgets read them on every price tick, so each state does the parsing and
+/// capacity checks at most once instead of once per read.
 class OrderTicketState extends Equatable {
-  const OrderTicketState({
+  OrderTicketState({
     required this.symbol,
     required this.stockName,
     required this.side,
     required this.quote,
     required this.balance,
     required this.heldQuantity,
-    required this.quantityText,
-    required this.quantityTouched,
-    required this.status,
+    this.quantityText = '',
+    this.quantityTouched = false,
+    this.status = TicketStatus.editing,
     this.submitError,
     this.placedOrder,
   });
-
-  factory OrderTicketState.initial({
-    required String symbol,
-    required String? stockName,
-    required OrderSide side,
-    required Quote? quote,
-    required Money balance,
-    required int heldQuantity,
-  }) => OrderTicketState(
-    symbol: symbol,
-    stockName: stockName,
-    side: side,
-    quote: quote,
-    balance: balance,
-    heldQuantity: heldQuantity,
-    quantityText: '',
-    quantityTouched: false,
-    status: TicketStatus.editing,
-  );
 
   final String symbol;
 
@@ -57,36 +44,49 @@ class OrderTicketState extends Equatable {
   bool get isKnownSymbol => stockName != null;
   Money? get ltp => quote?.ltp;
 
-  ({int? quantity, ValidationFailure? failure}) get _parsed =>
+  // ── Derived (cached) ────────────────────────────────────────────────────
+
+  late final ({int? quantity, ValidationFailure? failure}) _parsed =
       OrderValidator.parseQuantity(quantityText);
 
+  /// Valid share count, or null while the input is empty/invalid.
   int? get quantity => _parsed.quantity;
 
-  /// Projected order value at the current LTP; null until quantity is valid.
-  Money? get orderValue {
-    final q = quantity;
-    final p = ltp;
-    return (q == null || p == null) ? null : p.times(q);
-  }
+  /// Funds (buy) or holdings (sell) rejection for a valid quantity.
+  late final Failure? _capacityFailure = _computeCapacityFailure();
 
-  /// The single inline error to show under the quantity field, if any.
-  String? get quantityError {
-    if (!quantityTouched) return null;
-    final parsed = _parsed;
-    if (parsed.failure != null) return parsed.failure!.message;
-    final p = ltp;
-    if (p == null) return null;
+  Failure? _computeCapacityFailure() {
+    final q = quantity;
+    final price = ltp;
+    if (q == null || price == null) return null;
     return OrderValidator.checkCapacity(
       symbol: symbol,
       side: side,
-      quantity: parsed.quantity!,
-      ltp: p,
+      quantity: q,
+      ltp: price,
       balance: balance,
       heldQuantity: heldQuantity,
-    )?.message;
+    );
   }
 
-  int get maxQuantity => ltp == null
+  /// Projected order value at the current LTP; null until quantity is valid.
+  late final Money? orderValue = (quantity != null && ltp != null)
+      ? ltp!.times(quantity!)
+      : null;
+
+  /// Balance after the order, at the current LTP.
+  late final Money? projectedBalance = switch (orderValue) {
+    null => null,
+    final value => side == OrderSide.buy ? balance - value : balance + value,
+  };
+
+  /// The single inline error to show under the quantity field, if any.
+  late final String? quantityError = !quantityTouched
+      ? null
+      : (_parsed.failure ?? _capacityFailure)?.message;
+
+  /// Largest quantity that currently passes validation (for the MAX button).
+  late final int maxQuantity = ltp == null
       ? 0
       : OrderValidator.maxAllowed(
           side: side,
@@ -95,29 +95,12 @@ class OrderTicketState extends Equatable {
           heldQuantity: heldQuantity,
         );
 
-  /// Balance after the order, at the current LTP.
-  Money? get projectedBalance {
-    final v = orderValue;
-    if (v == null) return null;
-    return side == OrderSide.buy ? balance - v : balance + v;
-  }
-
-  bool get canSubmit {
-    if (!isKnownSymbol || ltp == null || status != TicketStatus.editing) {
-      return false;
-    }
-    final q = quantity;
-    if (q == null) return false;
-    return OrderValidator.checkCapacity(
-          symbol: symbol,
-          side: side,
-          quantity: q,
-          ltp: ltp!,
-          balance: balance,
-          heldQuantity: heldQuantity,
-        ) ==
-        null;
-  }
+  late final bool canSubmit =
+      isKnownSymbol &&
+      status == TicketStatus.editing &&
+      quantity != null &&
+      ltp != null &&
+      _capacityFailure == null;
 
   OrderTicketState copyWith({
     OrderSide? side,

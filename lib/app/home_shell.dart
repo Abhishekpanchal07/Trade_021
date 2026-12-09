@@ -52,14 +52,12 @@ class HomeShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        destinations: [for (final t in _tabs) t.destination],
-        onDestinationSelected: (i) => context.go(_tabs[i].path),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    body: child,
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _selectedIndex,
+      destinations: [for (final t in _tabs) t.destination],
+      onDestinationSelected: (i) => context.go(_tabs[i].path),
+    ),
+  );
 }

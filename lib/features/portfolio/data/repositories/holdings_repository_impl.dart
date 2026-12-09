@@ -20,7 +20,7 @@ class HoldingsRepositoryImpl implements HoldingsRepository {
     for (final key in box.keys) {
       final holding = HoldingModel.fromMap(box.get(key));
       if (holding == null) {
-        debugPrint(AppStrings.skippedRecord('holding', key));
+        debugPrint(AppStrings.skippedRecord(AppStrings.recordHolding, key));
         continue;
       }
       result[holding.symbol] = holding;

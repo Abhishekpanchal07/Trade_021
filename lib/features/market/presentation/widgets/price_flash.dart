@@ -36,11 +36,14 @@ class PriceFlash extends StatefulWidget {
 
 class _PriceFlashState extends State<PriceFlash>
     with SingleTickerProviderStateMixin {
+  /// Starts settled (fully faded) so nothing flashes on first build.
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: AppDurations.priceFlash,
-    value: 1,
-  );
+  )..value = _settled;
+
+  static const double _settled = 1;
+
   int _direction = 0;
 
   @override
@@ -51,14 +54,14 @@ class _PriceFlashState extends State<PriceFlash>
     if (previous == null || current == null) return;
     if (previous.symbol != current.symbol) {
       // Widget was re-bound to another stock: never flash a cross-symbol diff.
-      _controller.value = 1;
+      _controller.value = _settled;
       return;
     }
     if (current.sequence == previous.sequence) return;
     final cmp = current.ltp.compareTo(previous.ltp);
     if (cmp == 0) return;
     _direction = cmp;
-    _controller.forward(from: 0);
+    _controller.forward(from: _controller.lowerBound);
   }
 
   @override
@@ -79,7 +82,11 @@ class _PriceFlashState extends State<PriceFlash>
           final t = Curves.easeOut.transform(_controller.value);
           return DecoratedBox(
             decoration: BoxDecoration(
-              color: Color.lerp(base, base.withAlpha(0), t),
+              color: Color.lerp(
+                base,
+                base.withAlpha(AppColors.transparentAlpha),
+                t,
+              ),
               borderRadius: widget.borderRadius,
             ),
             child: child,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/constants/constants.dart';
+
 import 'live_quote.dart';
 import 'quote_figures.dart';
 
@@ -45,7 +46,7 @@ class StockQuoteRow extends StatelessWidget {
                   Text(
                     symbol,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeights.emphasis,
                     ),
                   ),
                   if (name != null)
@@ -54,7 +55,7 @@ class StockQuoteRow extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      maxLines: 1,
+                      maxLines: AppDimens.singleLine,
                       overflow: TextOverflow.ellipsis,
                     ),
                 ],

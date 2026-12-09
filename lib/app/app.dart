@@ -33,32 +33,32 @@ class _TradeAppState extends State<TradeApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    // App-wide blocs, resolved from get_it and owned (closed) by the tree.
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          lazy: false,
-          create: (_) => sl<MarketBloc>()..add(const MarketStarted()),
-        ),
-        BlocProvider(
-          create: (_) => sl<WatchlistBloc>()..add(const WatchlistStarted()),
-        ),
-        BlocProvider(create: (_) => sl<HoldingsCubit>()),
-        BlocProvider(create: (_) => sl<WalletCubit>()),
-        BlocProvider(create: (_) => sl<OrdersCubit>()),
-      ],
-      child: _FeedLifecycle(
-        child: MaterialApp.router(
-          title: AppStrings.appName,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          routerConfig: _router,
-        ),
+  Widget build(
+    BuildContext context,
+  ) => // App-wide blocs, resolved from get_it and owned (closed) by the tree.
+  MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        lazy: false,
+        create: (_) => sl<MarketBloc>()..add(const MarketStarted()),
       ),
-    );
-  }
+      BlocProvider(
+        create: (_) => sl<WatchlistBloc>()..add(const WatchlistStarted()),
+      ),
+      BlocProvider(create: (_) => sl<HoldingsCubit>()),
+      BlocProvider(create: (_) => sl<WalletCubit>()),
+      BlocProvider(create: (_) => sl<OrdersCubit>()),
+    ],
+    child: _FeedLifecycle(
+      child: MaterialApp.router(
+        title: AppStrings.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        routerConfig: _router,
+      ),
+    ),
+  );
 }
 
 /// Pauses the feed while the app is backgrounded (no point burning CPU on

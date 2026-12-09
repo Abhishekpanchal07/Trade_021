@@ -31,6 +31,10 @@ abstract final class AppStrings {
   static String tickRateSummary(int perStock, int overall) =>
       '$perStock ticks/sec per stock ≈ $overall ticks/sec overall';
 
+  /// Day change with percentage: `+12.35 (+0.42%)`.
+  static String changeWithPercent(String change, String percent) =>
+      '$change ($percent)';
+
   // ── Watchlist ───────────────────────────────────────────────────────────
   static const watchlistTitle = 'Watchlist';
   static const starterWatchlistName = 'My Watchlist';
@@ -159,7 +163,10 @@ abstract final class AppStrings {
   static const actionSaveWatchlist = 'save watchlist';
   static const actionDeleteWatchlist = 'delete watchlist';
   static const actionSaveSelection = 'save selection';
-  static String skippedRecord(String kind, Object key) =>
+  static const recordHolding = 'holding';
+  static const recordOrder = 'order';
+  static const recordWatchlist = 'watchlist';
+  static String skippedRecord(String kind, Object? key) =>
       'Skipping malformed $kind record "$key"';
 
   // ── Formatting ──────────────────────────────────────────────────────────

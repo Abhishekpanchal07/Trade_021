@@ -42,6 +42,10 @@ class WatchlistNameDialog extends StatefulWidget {
 }
 
 class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
+  static final _allowedChars = FilteringTextInputFormatter.allow(
+    RegExp(AppConfig.watchlistNameAllowedChars),
+  );
+
   late final _controller = TextEditingController(text: widget.initialName)
     ..selection = TextSelection(
       baseOffset: 0,
@@ -75,38 +79,31 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLength: WatchlistRules.maxNameLength,
-        textCapitalization: TextCapitalization.words,
-        keyboardType: TextInputType.text,
-        textInputAction: TextInputAction.done,
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(
-            RegExp(AppConfig.watchlistNameAllowedChars),
-          ),
-        ],
-        decoration: InputDecoration(
-          labelText: AppStrings.watchlistNameLabel,
-          errorText: _touched ? _error : null,
-        ),
-        onChanged: (_) => setState(() {
-          _touched = true;
-          _error = _validate();
-        }),
-        onSubmitted: (_) => _submit(),
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLength: WatchlistRules.maxNameLength,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.done,
+      inputFormatters: [_allowedChars],
+      decoration: InputDecoration(
+        labelText: AppStrings.watchlistNameLabel,
+        errorText: _touched ? _error : null,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.cancel),
-        ),
-        FilledButton(onPressed: _submit, child: const Text(AppStrings.save)),
-      ],
-    );
-  }
+      onChanged: (_) => setState(() {
+        _touched = true;
+        _error = _validate();
+      }),
+      onSubmitted: (_) => _submit(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text(AppStrings.cancel),
+      ),
+      FilledButton(onPressed: _submit, child: const Text(AppStrings.save)),
+    ],
+  );
 }

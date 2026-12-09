@@ -62,8 +62,7 @@ void main() {
     ];
     expect(sl<MarketBloc>(), isNot(same(blocs.first)));
 
-    final ticket =
-        sl<OrderTicketCubit>(param1: 'INFY', param2: OrderSide.sell);
+    final ticket = sl<OrderTicketCubit>(param1: 'INFY', param2: OrderSide.sell);
     expect(ticket.state.symbol, 'INFY');
     expect(ticket.state.side, OrderSide.sell);
 

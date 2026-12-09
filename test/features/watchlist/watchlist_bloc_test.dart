@@ -14,15 +14,15 @@ void main() {
   final ids = FakeIdGenerator('w');
 
   WatchlistBloc buildBloc() => WatchlistBloc(
-        repository: WatchlistRepositoryImpl(
-          box: listsBox,
-          settings: settingsBox,
-          knownSymbols: known,
-          ids: ids,
-        ),
-        knownSymbols: known,
-        ids: ids,
-      );
+    repository: WatchlistRepositoryImpl(
+      box: listsBox,
+      settings: settingsBox,
+      knownSymbols: known,
+      ids: ids,
+    ),
+    knownSymbols: known,
+    ids: ids,
+  );
 
   /// Adds [event] and waits until the bloc has processed it and persisted.
   Future<WatchlistState> send(WatchlistBloc bloc, WatchlistEvent event) async {
@@ -56,8 +56,7 @@ void main() {
     await bloc.close();
   });
 
-  test('create, rename, add, reorder, remove persist across restart',
-      () async {
+  test('create, rename, add, reorder, remove persist across restart', () async {
     var bloc = buildBloc();
     await send(bloc, const WatchlistStarted());
     var s = await send(bloc, const WatchlistCreated('  Banks  '));
@@ -97,17 +96,19 @@ void main() {
     await bloc.close();
   });
 
-  test('adding the same symbol twice or an unknown symbol is a no-op',
-      () async {
-    final bloc = buildBloc();
-    var s = await send(bloc, const WatchlistStarted());
-    final w = s.selected!;
-    s = await send(bloc, WatchlistSymbolAdded(w.id, w.symbols.first));
-    expect(s.byId(w.id)!.symbols, w.symbols);
-    s = await send(bloc, WatchlistSymbolAdded(w.id, 'NOPE'));
-    expect(s.byId(w.id)!.symbols, w.symbols);
-    await bloc.close();
-  });
+  test(
+    'adding the same symbol twice or an unknown symbol is a no-op',
+    () async {
+      final bloc = buildBloc();
+      var s = await send(bloc, const WatchlistStarted());
+      final w = s.selected!;
+      s = await send(bloc, WatchlistSymbolAdded(w.id, w.symbols.first));
+      expect(s.byId(w.id)!.symbols, w.symbols);
+      s = await send(bloc, WatchlistSymbolAdded(w.id, 'NOPE'));
+      expect(s.byId(w.id)!.symbols, w.symbols);
+      await bloc.close();
+    },
+  );
 
   test('deleting all watchlists stays empty after restart', () async {
     var bloc = buildBloc();

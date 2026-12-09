@@ -23,9 +23,9 @@ class PriceTick {
 /// mean reversion towards the reference price and a ±20% circuit limit, so a
 /// long-running session never drifts into absurd values.
 ///
-/// Rate model: a single timer wakes every [AppDurations.feedWakeInterval] and emits however
-/// many ticks are owed for the elapsed wall-clock time (carrying fractional
-/// ticks over). Each tick goes to a random stock, so every stock averages
+/// Rate model: a single timer wakes every [AppDurations.feedWakeInterval] and
+/// emits however many ticks are owed for the elapsed wall-clock time (carrying
+/// fractional ticks over). Each tick goes to a random stock, so every stock averages
 /// [ticksPerSecondPerStock] ticks/sec with natural bursty arrival, and the
 /// overall rate stays accurate even when the timer fires late.
 class MockMarketFeed {
@@ -36,7 +36,8 @@ class MockMarketFeed {
     DateTime Function()? clock,
   }) : _random = random ?? math.Random(),
        _clock = clock ?? DateTime.now,
-       _prices = {for (final s in _stocks) s.symbol: s.referencePrice.paise};
+       _prices = {for (final s in _stocks) s.symbol: s.referencePrice.paise},
+       _bands = {for (final s in _stocks) s.symbol: _circuitBand(s)};
 
   static const int tickSizePaise = AppConfig.tickSizePaise;
 
@@ -44,6 +45,9 @@ class MockMarketFeed {
   final math.Random _random;
   final DateTime Function() _clock;
   final Map<String, int> _prices;
+
+  /// Precomputed (lower, upper) circuit limits per symbol, in paise.
+  final Map<String, ({int lower, int upper})> _bands;
   final _controller = StreamController<PriceTick>.broadcast();
 
   int _ticksPerSecondPerStock;
@@ -117,13 +121,18 @@ class MockMarketFeed {
     final noise = _gaussian() * AppConfig.feedVolatility * current;
     final pull = (reference - current) * AppConfig.feedMeanReversion;
     final steps = ((noise + pull) / tickSizePaise).round();
-    var next = current + steps * tickSizePaise;
+    final next = current + steps * tickSizePaise;
 
-    final upper = _roundToTick(reference * (1 + AppConfig.circuitLimit));
-    final lower = _roundToTick(reference * (1 - AppConfig.circuitLimit));
-    if (next > upper) next = upper;
-    if (next < lower) next = lower;
-    return next;
+    final band = _bands[stock.symbol]!;
+    return next.clamp(band.lower, band.upper);
+  }
+
+  static ({int lower, int upper}) _circuitBand(Stock stock) {
+    final reference = stock.referencePrice.paise;
+    return (
+      lower: _roundToTick(reference * (1 - AppConfig.circuitLimit)),
+      upper: _roundToTick(reference * (1 + AppConfig.circuitLimit)),
+    );
   }
 
   static int _roundToTick(double paise) =>

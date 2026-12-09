@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/constants.dart';
 import '../../../../core/di/injection_container.dart';
-import '../../../../core/money/money.dart';
 import '../../../../core/router/app_navigation.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../market/presentation/widgets/quote_figures.dart';
 import '../../domain/entities/order.dart';
 import '../bloc/order_ticket_cubit.dart';
@@ -25,12 +25,10 @@ class OrderTicketPage extends StatelessWidget {
   final OrderSide initialSide;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<OrderTicketCubit>(param1: symbol, param2: initialSide),
-      child: const _OrderTicketView(),
-    );
-  }
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<OrderTicketCubit>(param1: symbol, param2: initialSide),
+    child: const _OrderTicketView(),
+  );
 }
 
 class _OrderTicketView extends StatefulWidget {
@@ -202,12 +200,9 @@ class _QuantityField extends StatelessWidget {
       controller: controller,
       enabled: enabled,
       autofocus: true,
-      // Whole shares only: the keyboard offers digits and the formatter
-      // drops anything else (letters, '-', '.', ',', spaces, pasted text).
-      keyboardType: const TextInputType.numberWithOptions(
-        signed: false,
-        decimal: false,
-      ),
+      // Whole shares only: the number keyboard plus a digits-only formatter
+      // drop anything else (letters, '-', '.', ',', spaces, pasted text).
+      keyboardType: TextInputType.number,
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(AppDimens.quantityInputMaxLength),
@@ -222,7 +217,9 @@ class _QuantityField extends StatelessWidget {
         prefixIcon: IconButton(
           tooltip: AppStrings.decrease,
           icon: const Icon(Icons.remove),
-          onPressed: enabled && quantity > 1 ? () => onSet(quantity - 1) : null,
+          onPressed: enabled && quantity > AppConfig.minOrderQuantity
+              ? () => onSet(quantity - AppConfig.quantityStep)
+              : null,
         ),
         suffixIcon: Row(
           mainAxisSize: MainAxisSize.min,
@@ -230,7 +227,9 @@ class _QuantityField extends StatelessWidget {
             IconButton(
               tooltip: AppStrings.increase,
               icon: const Icon(Icons.add),
-              onPressed: enabled ? () => onSet(quantity + 1) : null,
+              onPressed: enabled
+                  ? () => onSet(quantity + AppConfig.quantityStep)
+                  : null,
             ),
             TextButton(
               onPressed: enabled && max > 0 ? () => onSet(max) : null,
@@ -254,8 +253,7 @@ class _OrderSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<OrderTicketCubit>().state;
     final isBuy = state.side == OrderSide.buy;
-    String money(Money? m) =>
-        m == null ? AppStrings.placeholder : Formatters.rupees(m);
+    const money = Formatters.rupeesOrPlaceholder;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -299,7 +297,9 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final style = emphasize
-        ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)
+        ? theme.textTheme.titleMedium?.copyWith(
+            fontWeight: AppFontWeights.emphasis,
+          )
         : theme.textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppDimens.space6),
@@ -353,40 +353,13 @@ class _SubmitBar extends StatelessWidget {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: color,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppDimens.primaryButtonVerticalPadding,
-                  ),
-                ),
-                onPressed: canSubmit
-                    ? () => context.read<OrderTicketCubit>().submit()
-                    : null,
-                // The label keeps its space while submitting so the button's
-                // padding-derived height never jumps.
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Visibility(
-                      visible: !submitting,
-                      maintainSize: true,
-                      maintainAnimation: true,
-                      maintainState: true,
-                      child: Text(label),
-                    ),
-                    if (submitting)
-                      const SizedBox.square(
-                        dimension: AppDimens.iconProgress,
-                        child: CircularProgressIndicator(
-                          strokeWidth: AppDimens.progressStroke,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            PrimaryButton(
+              label: label,
+              color: color,
+              loading: submitting,
+              onPressed: canSubmit
+                  ? () => context.read<OrderTicketCubit>().submit()
+                  : null,
             ),
           ],
         ),

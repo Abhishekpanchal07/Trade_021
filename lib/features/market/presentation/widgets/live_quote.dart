@@ -16,10 +16,9 @@ class LiveQuote extends StatelessWidget {
   final Widget Function(BuildContext context, Quote? quote) builder;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocSelector<MarketBloc, MarketState, Quote?>(
-      selector: (state) => state.quoteFor(symbol),
-      builder: builder,
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocSelector<MarketBloc, MarketState, Quote?>(
+        selector: (state) => state.quoteFor(symbol),
+        builder: builder,
+      );
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/constants.dart';
+
 import '../../../../core/money/money.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -24,7 +25,7 @@ class LtpText extends StatelessWidget {
         style: numericStyle(
           context,
           base: base,
-        ).copyWith(fontWeight: FontWeight.w600),
+        ).copyWith(fontWeight: AppFontWeights.emphasis),
       ),
     );
   }
@@ -61,13 +62,15 @@ class SignedChangeText extends StatelessWidget {
     }
     final colors = MarketColors.of(context);
     return Text(
-      '${Formatters.signedRupees(change!, symbol: showSymbol)} '
-      '(${Formatters.signedPercent(basisPoints!)})',
+      AppStrings.changeWithPercent(
+        Formatters.signedRupees(change!, symbol: showSymbol),
+        Formatters.signedPercent(basisPoints!),
+      ),
       style: numericStyle(
         context,
         base: base,
       ).copyWith(color: colors.forSign(change!.paise.sign)),
-      maxLines: 1,
+      maxLines: AppDimens.singleLine,
       overflow: TextOverflow.fade,
       softWrap: false,
     );

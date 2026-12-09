@@ -27,23 +27,26 @@ void main() {
       ..registerSingleton<IdGenerator>(FakeIdGenerator('order-id'))
       ..registerSingleton<MarketRepository>(market)
       ..registerSingleton<WalletRepository>(
-          InMemoryWalletRepository(Money.rupees(100000)))
+        InMemoryWalletRepository(const Money.rupees(100000)),
+      )
       ..registerSingleton<HoldingsRepository>(InMemoryHoldingsRepository())
       ..registerSingleton<OrderRepository>(InMemoryOrderRepository())
-      ..registerSingleton<WatchlistRepository>(InMemoryWatchlistRepository([
-        Watchlist(
-          id: 'w1',
-          name: 'Main',
-          symbols: const ['ITC', 'SBIN'],
-          createdAt: DateTime(2026),
-        ),
-        Watchlist(
-          id: 'w2',
-          name: 'Also ITC',
-          symbols: const ['ITC'],
-          createdAt: DateTime(2026, 2),
-        ),
-      ]));
+      ..registerSingleton<WatchlistRepository>(
+        InMemoryWatchlistRepository([
+          Watchlist(
+            id: 'w1',
+            name: 'Main',
+            symbols: const ['ITC', 'SBIN'],
+            createdAt: DateTime(2026),
+          ),
+          Watchlist(
+            id: 'w2',
+            name: 'Also ITC',
+            symbols: const ['ITC'],
+            createdAt: DateTime(2026, 2),
+          ),
+        ]),
+      );
     registerDomainAndPresentation();
   });
 
@@ -54,8 +57,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600)); // let flash finish
   }
 
-  testWidgets('watchlist → ticket → confirmation → holdings with live P&L',
-      (tester) async {
+  testWidgets('watchlist → ticket → confirmation → holdings with live P&L', (
+    tester,
+  ) async {
     await tester.pumpWidget(const TradeApp());
     await tick(tester);
 
@@ -135,8 +139,9 @@ void main() {
   });
 
   testWidgets('deep link opens the ticket on Sell', (tester) async {
-    await tester.pumpWidget(TradeApp(
-        initialLocation: RoutePaths.orderTicketFor('TCS', sell: true)));
+    await tester.pumpWidget(
+      TradeApp(initialLocation: RoutePaths.orderTicketFor('TCS', sell: true)),
+    );
     await tick(tester);
     expect(find.text(AppStrings.marketPriceLtp), findsOneWidget);
     expect(find.text(AppStrings.balanceAfterSell), findsOneWidget);
@@ -148,10 +153,12 @@ void main() {
     expect(find.text(AppStrings.pageNotFound), findsOneWidget);
   });
 
-  testWidgets('confirmation for an unknown order id is handled',
-      (tester) async {
-    await tester.pumpWidget(TradeApp(
-        initialLocation: RoutePaths.orderConfirmationFor('missing')));
+  testWidgets('confirmation for an unknown order id is handled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      TradeApp(initialLocation: RoutePaths.orderConfirmationFor('missing')),
+    );
     await tick(tester);
     expect(find.text(AppStrings.orderNotFound), findsOneWidget);
   });

@@ -16,13 +16,15 @@ class Money extends Equatable implements Comparable<Money> {
 
   final int paise;
 
+  static final _pattern = RegExp(r'^(-)?(\d+)(?:\.(\d{1,2}))?$');
+
   /// Parses strings like `"2450.5"`, `"2,450.55"`, `"-12"`.
   ///
   /// Throws [FormatException] for anything with more than two decimals or
   /// non-numeric characters; this never rounds silently.
   factory Money.parse(String input) {
     final cleaned = input.replaceAll(',', '').trim();
-    final match = RegExp(r'^(-)?(\d+)(?:\.(\d{1,2}))?$').firstMatch(cleaned);
+    final match = _pattern.firstMatch(cleaned);
     if (match == null) {
       throw FormatException('Invalid amount', input);
     }

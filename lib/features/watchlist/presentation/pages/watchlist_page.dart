@@ -15,82 +15,77 @@ class WatchlistPage extends StatelessWidget {
   const WatchlistPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocListener<WatchlistBloc, WatchlistState>(
-      listenWhen: (a, b) => a.messageId != b.messageId && b.message != null,
-      listener: (context, state) => ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(state.message!))),
-      child: BlocBuilder<WatchlistBloc, WatchlistState>(
-        buildWhen: (a, b) =>
-            a.status != b.status ||
-            a.watchlists != b.watchlists ||
-            a.selectedId != b.selectedId,
-        builder: (context, state) {
-          final selected = state.selected;
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text(AppStrings.watchlistTitle),
-              actions: [
-                if (selected != null)
-                  IconButton(
-                    tooltip: AppStrings.addStocks,
-                    icon: const Icon(Icons.playlist_add),
-                    onPressed: () =>
-                        StockPickerSheet.show(context, selected.id),
-                  ),
-                _WatchlistMenu(selected: selected, all: state.watchlists),
-              ],
-            ),
-            body: Column(
-              children: [
-                if (state.watchlists.isNotEmpty)
-                  _WatchlistTabs(
-                    watchlists: state.watchlists,
-                    selectedId: selected?.id,
-                  ),
-                Expanded(child: _body(context, state, selected)),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      BlocListener<WatchlistBloc, WatchlistState>(
+        listenWhen: (a, b) => a.messageId != b.messageId && b.message != null,
+        listener: (context, state) => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(state.message!))),
+        child: BlocBuilder<WatchlistBloc, WatchlistState>(
+          buildWhen: (a, b) =>
+              a.status != b.status ||
+              a.watchlists != b.watchlists ||
+              a.selectedId != b.selectedId,
+          builder: (context, state) {
+            final selected = state.selected;
+            return Scaffold(
+              appBar: AppBar(
+                title: const Text(AppStrings.watchlistTitle),
+                actions: [
+                  if (selected != null)
+                    IconButton(
+                      tooltip: AppStrings.addStocks,
+                      icon: const Icon(Icons.playlist_add),
+                      onPressed: () =>
+                          StockPickerSheet.show(context, selected.id),
+                    ),
+                  _WatchlistMenu(selected: selected, all: state.watchlists),
+                ],
+              ),
+              body: Column(
+                children: [
+                  if (state.watchlists.isNotEmpty)
+                    _WatchlistTabs(
+                      watchlists: state.watchlists,
+                      selectedId: selected?.id,
+                    ),
+                  Expanded(child: _body(context, state, selected)),
+                ],
+              ),
+            );
+          },
+        ),
+      );
 
   Widget _body(
     BuildContext context,
     WatchlistState state,
     Watchlist? selected,
-  ) {
-    return switch (state.status) {
-      WatchlistStatus.loading => const Center(
-        child: CircularProgressIndicator(),
+  ) => switch (state.status) {
+    WatchlistStatus.loading => const Center(child: CircularProgressIndicator()),
+    WatchlistStatus.failure => EmptyState(
+      icon: Icons.error_outline,
+      title: AppStrings.loadWatchlistsFailed,
+      action: FilledButton(
+        onPressed: () =>
+            context.read<WatchlistBloc>().add(const WatchlistStarted()),
+        child: const Text(AppStrings.retry),
       ),
-      WatchlistStatus.failure => EmptyState(
-        icon: Icons.error_outline,
-        title: AppStrings.loadWatchlistsFailed,
-        action: FilledButton(
-          onPressed: () =>
-              context.read<WatchlistBloc>().add(const WatchlistStarted()),
-          child: const Text(AppStrings.retry),
-        ),
-      ),
-      WatchlistStatus.ready =>
-        selected == null
-            ? EmptyState(
-                icon: Icons.list_alt,
-                title: AppStrings.noWatchlists,
-                message: AppStrings.noWatchlistsMessage,
-                action: FilledButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: const Text(AppStrings.newWatchlist),
-                  onPressed: () => _create(context, state.watchlists),
-                ),
-              )
-            : _WatchlistBody(watchlist: selected),
-    };
-  }
+    ),
+    WatchlistStatus.ready =>
+      selected == null
+          ? EmptyState(
+              icon: Icons.list_alt,
+              title: AppStrings.noWatchlists,
+              message: AppStrings.noWatchlistsMessage,
+              action: FilledButton.icon(
+                icon: const Icon(Icons.add),
+                label: const Text(AppStrings.newWatchlist),
+                onPressed: () => _create(context, state.watchlists),
+              ),
+            )
+          : _WatchlistBody(watchlist: selected),
+  };
 }
 
 Future<void> _create(BuildContext context, List<Watchlist> all) async {
@@ -109,35 +104,33 @@ class _WatchlistTabs extends StatelessWidget {
   final List<Watchlist> watchlists;
   final String? selectedId;
 
+  /// Sized by its chips + padding (no fixed height).
   @override
-  Widget build(BuildContext context) {
-    // Sized by its chips + padding (no fixed height).
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.space12,
-        vertical: AppDimens.space6,
-      ),
-      child: Row(
-        children: [
-          for (final w in watchlists) ...[
-            ChoiceChip(
-              label: Text(AppStrings.watchlistChip(w.name, w.symbols.length)),
-              selected: w.id == selectedId,
-              onSelected: (_) =>
-                  context.read<WatchlistBloc>().add(WatchlistSelected(w.id)),
-            ),
-            const SizedBox(width: AppDimens.space8),
-          ],
-          ActionChip(
-            avatar: const Icon(Icons.add, size: AppDimens.iconChip),
-            label: const Text(AppStrings.newChip),
-            onPressed: () => _create(context, watchlists),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppDimens.space12,
+      vertical: AppDimens.space6,
+    ),
+    child: Row(
+      children: [
+        for (final w in watchlists) ...[
+          ChoiceChip(
+            label: Text(AppStrings.watchlistChip(w.name, w.symbols.length)),
+            selected: w.id == selectedId,
+            onSelected: (_) =>
+                context.read<WatchlistBloc>().add(WatchlistSelected(w.id)),
           ),
+          const SizedBox(width: AppDimens.space8),
         ],
-      ),
-    );
-  }
+        ActionChip(
+          avatar: const Icon(Icons.add, size: AppDimens.iconChip),
+          label: const Text(AppStrings.newChip),
+          onPressed: () => _create(context, watchlists),
+        ),
+      ],
+    ),
+  );
 }
 
 enum _MenuAction { create, rename, delete }
@@ -149,27 +142,25 @@ class _WatchlistMenu extends StatelessWidget {
   final List<Watchlist> all;
 
   @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<_MenuAction>(
-      onSelected: (action) => _handle(context, action),
-      itemBuilder: (_) => [
+  Widget build(BuildContext context) => PopupMenuButton<_MenuAction>(
+    onSelected: (action) => _handle(context, action),
+    itemBuilder: (_) => [
+      const PopupMenuItem(
+        value: _MenuAction.create,
+        child: Text(AppStrings.newWatchlist),
+      ),
+      if (selected != null) ...[
         const PopupMenuItem(
-          value: _MenuAction.create,
-          child: Text(AppStrings.newWatchlist),
+          value: _MenuAction.rename,
+          child: Text(AppStrings.rename),
         ),
-        if (selected != null) ...[
-          const PopupMenuItem(
-            value: _MenuAction.rename,
-            child: Text(AppStrings.rename),
-          ),
-          const PopupMenuItem(
-            value: _MenuAction.delete,
-            child: Text(AppStrings.delete),
-          ),
-        ],
+        const PopupMenuItem(
+          value: _MenuAction.delete,
+          child: Text(AppStrings.delete),
+        ),
       ],
-    );
-  }
+    ],
+  );
 
   Future<void> _handle(BuildContext context, _MenuAction action) async {
     final bloc = context.read<WatchlistBloc>();
@@ -191,28 +182,37 @@ class _WatchlistMenu extends StatelessWidget {
         if (current == null) return;
         final confirmed = await showDialog<bool>(
           context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(AppStrings.deleteWatchlistTitle(current.name)),
-            content: Text(
-              current.symbols.isEmpty
-                  ? AppStrings.emptyWatchlistOnDelete
-                  : AppStrings.deleteWatchlistMessage(current.symbols.length),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text(AppStrings.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text(AppStrings.delete),
-              ),
-            ],
-          ),
+          builder: (_) => _DeleteWatchlistDialog(watchlist: current),
         );
-        if (confirmed == true) bloc.add(WatchlistDeleted(current.id));
+        if (confirmed ?? false) bloc.add(WatchlistDeleted(current.id));
     }
   }
+}
+
+class _DeleteWatchlistDialog extends StatelessWidget {
+  const _DeleteWatchlistDialog({required this.watchlist});
+
+  final Watchlist watchlist;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(AppStrings.deleteWatchlistTitle(watchlist.name)),
+    content: Text(
+      watchlist.symbols.isEmpty
+          ? AppStrings.emptyWatchlistOnDelete
+          : AppStrings.deleteWatchlistMessage(watchlist.symbols.length),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context, false),
+        child: const Text(AppStrings.cancel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, true),
+        child: const Text(AppStrings.delete),
+      ),
+    ],
+  );
 }
 
 class _WatchlistBody extends StatelessWidget {
@@ -255,6 +255,8 @@ class _WatchlistBody extends StatelessWidget {
     }
 
     final market = context.read<MarketBloc>().state;
+    final colors = Theme.of(context).colorScheme;
+    final divider = Theme.of(context).dividerColor;
     return ReorderableListView.builder(
       buildDefaultDragHandles: false,
       itemCount: watchlist.symbols.length,
@@ -270,22 +272,16 @@ class _WatchlistBody extends StatelessWidget {
           key: key,
           direction: DismissDirection.endToStart,
           background: Container(
-            color: Theme.of(context).colorScheme.errorContainer,
+            color: colors.errorContainer,
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: AppDimens.space20),
-            child: Icon(
-              Icons.delete_outline,
-              color: Theme.of(context).colorScheme.onErrorContainer,
-            ),
+            child: Icon(Icons.delete_outline, color: colors.onErrorContainer),
           ),
           onDismissed: (_) => _remove(context, symbol),
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(
-                  color: Theme.of(context).dividerColor,
-                  width: AppDimens.hairline,
-                ),
+                bottom: BorderSide(color: divider, width: AppDimens.hairline),
               ),
             ),
             child: StockQuoteRow(

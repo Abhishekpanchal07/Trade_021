@@ -15,37 +15,35 @@ class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.ordersTitle)),
-      body: Column(
-        children: [
-          const _WalletHeader(),
-          const Divider(height: AppDimens.divider),
-          Expanded(
-            child: BlocBuilder<OrdersCubit, List<Order>>(
-              builder: (context, orders) {
-                if (orders.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.receipt_long_outlined,
-                    title: AppStrings.noOrders,
-                    message: AppStrings.noOrdersMessage,
-                  );
-                }
-                return ListView.separated(
-                  itemCount: orders.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(height: AppDimens.divider),
-                  itemBuilder: (context, i) =>
-                      _OrderRow(key: ValueKey(orders[i].id), order: orders[i]),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text(AppStrings.ordersTitle)),
+    body: Column(
+      children: [
+        const _WalletHeader(),
+        const Divider(height: AppDimens.divider),
+        Expanded(
+          child: BlocBuilder<OrdersCubit, List<Order>>(
+            builder: (context, orders) {
+              if (orders.isEmpty) {
+                return const EmptyState(
+                  icon: Icons.receipt_long_outlined,
+                  title: AppStrings.noOrders,
+                  message: AppStrings.noOrdersMessage,
                 );
-              },
-            ),
+              }
+              return ListView.separated(
+                itemCount: orders.length,
+                separatorBuilder: (_, _) =>
+                    const Divider(height: AppDimens.divider),
+                itemBuilder: (context, i) =>
+                    _OrderRow(key: ValueKey(orders[i].id), order: orders[i]),
+              );
+            },
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
 
 class _WalletHeader extends StatelessWidget {
@@ -75,7 +73,7 @@ class _WalletHeader extends StatelessWidget {
             style: numericStyle(
               context,
               base: theme.textTheme.titleLarge,
-            ).copyWith(fontWeight: FontWeight.w600),
+            ).copyWith(fontWeight: AppFontWeights.emphasis),
           ),
         ],
       ),
@@ -115,7 +113,7 @@ class _OrderRow extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: sideColor,
-                fontWeight: FontWeight.w700,
+                fontWeight: AppFontWeights.strong,
               ),
             ),
           ),
@@ -127,7 +125,7 @@ class _OrderRow extends StatelessWidget {
                 Text(
                   order.symbol,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: AppFontWeights.emphasis,
                   ),
                 ),
                 Text(

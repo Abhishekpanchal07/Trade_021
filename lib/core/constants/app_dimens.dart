@@ -39,6 +39,7 @@ abstract final class AppDimens {
   static const double pickerSheetInitial = 0.7;
   static const double pickerSheetMax = 0.95;
 
+  static const int singleLine = 1;
   static const int errorMaxLines = 2;
 
   /// One digit more than the largest allowed quantity (1,00,000), so typing

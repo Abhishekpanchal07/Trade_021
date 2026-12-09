@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/router/app_navigation.dart';
 import '../../../../core/constants/constants.dart';
+import '../../../../core/router/app_navigation.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../market/presentation/widgets/live_quote.dart';
@@ -49,7 +49,7 @@ class HoldingRow extends StatelessWidget {
                   Text(
                     holding.symbol,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: AppFontWeights.emphasis,
                     ),
                   ),
                   const SizedBox(height: AppDimens.space2),
@@ -84,10 +84,14 @@ class HoldingRow extends StatelessWidget {
                   children: [
                     Text(
                       Formatters.signedRupees(v.pnl),
-                      style: numericStyle(
-                        context,
-                        base: theme.textTheme.titleSmall,
-                      ).copyWith(color: pnlColor, fontWeight: FontWeight.w600),
+                      style:
+                          numericStyle(
+                            context,
+                            base: theme.textTheme.titleSmall,
+                          ).copyWith(
+                            color: pnlColor,
+                            fontWeight: AppFontWeights.emphasis,
+                          ),
                     ),
                     Text(
                       Formatters.signedPercent(v.pnlBasisPoints),

@@ -34,7 +34,7 @@ class PortfolioSummaryCard extends StatelessWidget {
     final value = numericStyle(
       context,
       base: theme.textTheme.titleMedium,
-    ).copyWith(fontWeight: FontWeight.w600);
+    ).copyWith(fontWeight: AppFontWeights.emphasis);
 
     return RepaintBoundary(
       child: Card(
@@ -57,10 +57,14 @@ class PortfolioSummaryCard extends StatelessWidget {
                 children: [
                   Text(
                     Formatters.signedRupees(summary.pnl),
-                    style: numericStyle(
-                      context,
-                      base: theme.textTheme.headlineSmall,
-                    ).copyWith(color: pnlColor, fontWeight: FontWeight.w700),
+                    style:
+                        numericStyle(
+                          context,
+                          base: theme.textTheme.headlineSmall,
+                        ).copyWith(
+                          color: pnlColor,
+                          fontWeight: AppFontWeights.strong,
+                        ),
                   ),
                   const SizedBox(width: AppDimens.space8),
                   Text(

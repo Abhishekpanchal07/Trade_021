@@ -23,7 +23,10 @@ abstract final class AppColors {
   /// "LIVE" feed indicator.
   static const Color live = Color(0xFF16A34A);
 
-  /// Alpha for tinted backgrounds behind BUY/SELL labels and selections.
+  /// Fully transparent (end of the price-flash fade).
+  static const int transparentAlpha = 0;
+
+  /// Alpha for tinted backgrounds behind BUY/SELL selections and badges.
   static const int sideTintAlpha = 40;
   static const int badgeTintAlpha = 30;
 }

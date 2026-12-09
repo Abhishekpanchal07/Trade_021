@@ -53,14 +53,15 @@ class InMemoryOrderRepository implements OrderRepository {
 
 class InMemoryWatchlistRepository implements WatchlistRepository {
   InMemoryWatchlistRepository(List<Watchlist> initial)
-      : _lists = {for (final w in initial) w.id: w};
+    : _lists = {for (final w in initial) w.id: w};
 
   final Map<String, Watchlist> _lists;
   String? _selected;
 
   @override
-  Future<List<Watchlist>> loadAll() async => _lists.values.toList()
-    ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  Future<List<Watchlist>> loadAll() async =>
+      _lists.values.toList()
+        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
   @override
   Future<void> save(Watchlist w) async => _lists[w.id] = w;
   @override

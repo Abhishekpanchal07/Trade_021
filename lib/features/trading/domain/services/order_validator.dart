@@ -9,6 +9,11 @@ import '../entities/order.dart';
 abstract final class OrderValidator {
   static const int maxQuantity = AppConfig.maxOrderQuantity;
 
+  // Compiled once: parseQuantity runs on every keystroke.
+  static final _fractional = RegExp(r'^\d*[.,]\d*$');
+  static final _digitsOnly = RegExp(r'^\d+$');
+  static final _leadingZeros = RegExp('^0+');
+
   /// Parses raw user input into a share count.
   ///
   /// Returns either a quantity or a [ValidationFailure] describing exactly
@@ -22,17 +27,17 @@ abstract final class OrderValidator {
     if (text.isEmpty) {
       return (quantity: null, failure: fail(AppStrings.enterQuantity));
     }
-    if (RegExp(r'^-').hasMatch(text)) {
+    if (text.startsWith('-')) {
       return (quantity: null, failure: fail(AppStrings.quantityPositive));
     }
-    if (RegExp(r'^\d*[.,]\d*$').hasMatch(text)) {
+    if (_fractional.hasMatch(text)) {
       return (quantity: null, failure: fail(AppStrings.quantityWhole));
     }
-    if (!RegExp(r'^\d+$').hasMatch(text)) {
+    if (!_digitsOnly.hasMatch(text)) {
       return (quantity: null, failure: fail(AppStrings.quantityInvalid));
     }
     // Guard before int.parse so absurdly long input can't overflow.
-    if (text.replaceFirst(RegExp(r'^0+'), '').length >
+    if (text.replaceFirst(_leadingZeros, '').length >
         AppConfig.maxQuantityDigits) {
       return (quantity: null, failure: fail(_maxMessage));
     }

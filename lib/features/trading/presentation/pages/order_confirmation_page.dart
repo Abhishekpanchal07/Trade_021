@@ -6,6 +6,7 @@ import '../../../../core/constants/constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/order.dart';
 import '../bloc/orders_cubit.dart';
 
@@ -38,19 +39,11 @@ class OrderConfirmationPage extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppDimens.space16),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppDimens.primaryButtonVerticalPadding,
-                ),
-              ),
-              onPressed: () => context.canPop()
-                  ? context.pop()
-                  : context.go(RoutePaths.watchlist),
-              child: const Text(AppStrings.done),
-            ),
+          child: PrimaryButton(
+            label: AppStrings.done,
+            onPressed: () => context.canPop()
+                ? context.pop()
+                : context.go(RoutePaths.watchlist),
           ),
         ),
       ),

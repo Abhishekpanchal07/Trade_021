@@ -56,7 +56,8 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
           selectedId: selected,
         ),
       );
-    } catch (e) {
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
       emit(
         state
             .copyWith(status: WatchlistStatus.failure)
@@ -140,8 +141,8 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     // Selection is a convenience; a failed write is not worth an error.
     try {
       await _repository.setSelectedId(event.id);
-    } on Failure {
-      // ignore
+    } on Failure catch (error, stackTrace) {
+      addError(error, stackTrace);
     }
   }
 
@@ -227,8 +228,9 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
           clearSelected: selected == null && lists.isEmpty,
         ),
       );
-    } catch (_) {
-      // Keep the in-memory state; the error was already surfaced.
+    } catch (error, stackTrace) {
+      // Keep the in-memory state; the user already saw the failure message.
+      addError(error, stackTrace);
     }
   }
 }

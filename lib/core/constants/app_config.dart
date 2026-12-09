@@ -8,6 +8,10 @@ abstract final class AppConfig {
   /// overflow on every platform (including web's 53-bit ints).
   static const int maxOrderQuantity = 100000;
 
+  /// Smallest order and the +/- stepper increment on the ticket.
+  static const int minOrderQuantity = 1;
+  static const int quantityStep = 1;
+
   /// Longest numeric input accepted before parsing (overflow guard).
   static const int maxQuantityDigits = 9;
 

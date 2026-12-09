@@ -7,6 +7,7 @@ abstract final class WatchlistRules {
   static const int maxNameLength = AppConfig.maxWatchlistNameLength;
   static const int maxWatchlists = AppConfig.maxWatchlists;
 
+  static final _whitespace = RegExp(r'\s+');
   static final _validName = RegExp(
     '^(?:${AppConfig.watchlistNameAllowedChars})+\$',
   );
@@ -19,7 +20,7 @@ abstract final class WatchlistRules {
     List<Watchlist> existing, {
     String? excludingId,
   }) {
-    final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final name = raw.trim().replaceAll(_whitespace, ' ');
     if (name.isEmpty) throw const ValidationFailure(AppStrings.nameEmpty);
     if (!_validName.hasMatch(name)) {
       throw const ValidationFailure(AppStrings.nameInvalidChars);

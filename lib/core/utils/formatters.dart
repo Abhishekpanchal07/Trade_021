@@ -17,6 +17,10 @@ abstract final class Formatters {
     return negative ? '-$body' : body;
   }
 
+  /// [rupees], or a dash when [value] is not available yet.
+  static String rupeesOrPlaceholder(Money? value) =>
+      value == null ? AppStrings.placeholder : rupees(value);
+
   /// Like [rupees] but always signed: `+₹12.50`, `-₹3.00`, `₹0.00`.
   static String signedRupees(Money value, {bool symbol = true}) {
     if (value.isPositive) return '+${rupees(value, symbol: symbol)}';
@@ -59,9 +63,8 @@ abstract final class Formatters {
   }
 
   /// `09 Dec 2026, 14:03:21`.
-  static String dateTime(DateTime t) {
-    return '${t.day.toString().padLeft(2, '0')} '
-        '${AppStrings.months[t.month - 1]} '
-        '${t.year}, ${time(t)}';
-  }
+  static String dateTime(DateTime t) =>
+      '${t.day.toString().padLeft(2, '0')} '
+      '${AppStrings.months[t.month - 1]} '
+      '${t.year}, ${time(t)}';
 }

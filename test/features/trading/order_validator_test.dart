@@ -11,8 +11,17 @@ void main() {
       expect(OrderValidator.parseQuantity(' 007 ').quantity, 7);
     });
 
-    for (final input in ['', '0', '-5', '1.5', '2.', 'abc', '1e3', '100001',
-        '99999999999999999999']) {
+    for (final input in [
+      '',
+      '0',
+      '-5',
+      '1.5',
+      '2.',
+      'abc',
+      '1e3',
+      '100001',
+      '99999999999999999999',
+    ]) {
       test('rejects "$input"', () {
         final r = OrderValidator.parseQuantity(input);
         expect(r.quantity, isNull);
@@ -21,8 +30,10 @@ void main() {
     }
 
     test('fractional input explains whole shares', () {
-      expect(OrderValidator.parseQuantity('1.5').failure!.message,
-          contains('whole number'));
+      expect(
+        OrderValidator.parseQuantity('1.5').failure!.message,
+        contains('whole number'),
+      );
     });
   });
 
@@ -68,10 +79,11 @@ void main() {
     test('max allowed buy quantity', () {
       expect(
         OrderValidator.maxAllowed(
-            side: OrderSide.buy,
-            ltp: ltp,
-            balance: Money.parse('1000.50'),
-            heldQuantity: 0),
+          side: OrderSide.buy,
+          ltp: ltp,
+          balance: Money.parse('1000.50'),
+          heldQuantity: 0,
+        ),
         10,
       );
     });

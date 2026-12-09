@@ -29,15 +29,15 @@ void main() {
     });
 
     test('division rounds half away from zero', () {
-      expect(Money.paise(10).dividedBy(4).paise, 3); // 2.5 -> 3
-      expect(Money.paise(-10).dividedBy(4).paise, -3);
-      expect(Money.paise(10).dividedBy(3).paise, 3);
+      expect(const Money.paise(10).dividedBy(4).paise, 3); // 2.5 -> 3
+      expect(const Money.paise(-10).dividedBy(4).paise, -3);
+      expect(const Money.paise(10).dividedBy(3).paise, 3);
     });
 
     test('basis points', () {
-      expect(Money.rupees(5).basisPointsOf(Money.rupees(100)), 500);
-      expect(Money.parse('-1.23').basisPointsOf(Money.rupees(100)), -123);
-      expect(Money.rupees(1).basisPointsOf(Money.zero), 0);
+      expect(const Money.rupees(5).basisPointsOf(const Money.rupees(100)), 500);
+      expect(Money.parse('-1.23').basisPointsOf(const Money.rupees(100)), -123);
+      expect(const Money.rupees(1).basisPointsOf(Money.zero), 0);
     });
   });
 

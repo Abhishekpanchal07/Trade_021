@@ -74,7 +74,7 @@ class StockPickerSheet extends StatelessWidget {
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
                     stock.symbol,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontWeight: AppFontWeights.emphasis),
                   ),
                   subtitle: Text(stock.name),
                   secondary: LiveQuote(

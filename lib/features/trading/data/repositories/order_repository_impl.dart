@@ -19,7 +19,7 @@ class OrderRepositoryImpl implements OrderRepository {
     for (final key in box.keys) {
       final order = OrderModel.fromMap(box.get(key));
       if (order == null) {
-        debugPrint(AppStrings.skippedRecord('order', key));
+        debugPrint(AppStrings.skippedRecord(AppStrings.recordOrder, key));
         continue;
       }
       orders.add(order);
