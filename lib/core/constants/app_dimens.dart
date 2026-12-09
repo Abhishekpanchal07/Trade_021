@@ -14,7 +14,7 @@ abstract final class AppDimens {
 
   /// Vertical padding inside primary (full-width) buttons. Height comes from
   /// this padding plus the label, so it grows with the user's text size.
-  static const double primaryButtonVerticalPadding = space16;
+  static const double primaryButtonVerticalPadding = space20;
 
   // Radii
   static const double radiusSmall = 4;
