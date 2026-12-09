@@ -6,17 +6,16 @@ import 'dart:async';
 /// a wallet balance) atomic with respect to each other, so two rapid taps
 /// can never both pass the same balance check.
 class SerialExecutor {
-  Future<void> _tail = Future<void>.value();
+  /// Completes when the most recently queued task has finished. Created on
+  /// first use (not at construction) so the chain lives in the caller's zone.
+  Future<void>? _tail;
 
   Future<T> run<T>(Future<T> Function() task) {
-    final completer = Completer<T>();
-    _tail = _tail.then((_) async {
-      try {
-        completer.complete(await task());
-      } catch (e, s) {
-        completer.completeError(e, s);
-      }
-    });
-    return completer.future;
+    final previous = _tail;
+    final result =
+        previous == null ? Future.sync(task) : previous.then((_) => task());
+    // The chain must survive failures: the next task runs regardless.
+    _tail = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
   }
 }
