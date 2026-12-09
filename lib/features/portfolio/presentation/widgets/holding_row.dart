@@ -27,14 +27,18 @@ class HoldingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = numericStyle(context, base: theme.textTheme.bodySmall)
-        .copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = numericStyle(
+      context,
+      base: theme.textTheme.bodySmall,
+    ).copyWith(color: theme.colorScheme.onSurfaceVariant);
 
     return InkWell(
       onTap: () => context.openOrderTicket(holding.symbol),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.space12, vertical: AppDimens.space8),
+          horizontal: AppDimens.space12,
+          vertical: AppDimens.space8,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -42,9 +46,12 @@ class HoldingRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(holding.symbol,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    holding.symbol,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: AppDimens.space2),
                   Text(
                     AppStrings.holdingQtyAvg(
@@ -56,7 +63,8 @@ class HoldingRow extends StatelessWidget {
                   const SizedBox(height: AppDimens.space2),
                   Text(
                     AppStrings.investedAmount(
-                        Formatters.rupees(holding.invested)),
+                      Formatters.rupees(holding.invested),
+                    ),
                     style: muted,
                   ),
                 ],
@@ -69,26 +77,32 @@ class HoldingRow extends StatelessWidget {
                   holding: holding,
                   ltp: quote?.ltp ?? holding.averageCost,
                 );
-                final pnlColor =
-                    MarketColors.of(context).forSign(v.pnl.paise.sign);
+                final pnlColor = MarketColors.of(context)
+                    .forSign(v.pnl.paise.sign);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
                       Formatters.signedRupees(v.pnl),
-                      style: numericStyle(context,
-                              base: theme.textTheme.titleSmall)
-                          .copyWith(
-                              color: pnlColor, fontWeight: FontWeight.w600),
+                      style: numericStyle(
+                        context,
+                        base: theme.textTheme.titleSmall,
+                      ).copyWith(color: pnlColor, fontWeight: FontWeight.w600),
                     ),
-                    Text(Formatters.signedPercent(v.pnlBasisPoints),
-                        style: muted.copyWith(color: pnlColor)),
+                    Text(
+                      Formatters.signedPercent(v.pnlBasisPoints),
+                      style: muted.copyWith(color: pnlColor),
+                    ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         LtpText(quote: quote, style: theme.textTheme.bodySmall),
-                        Text(AppStrings.valueSuffix(Formatters.rupees(v.currentValue)),
-                            style: muted),
+                        Text(
+                          AppStrings.valueSuffix(
+                            Formatters.rupees(v.currentValue),
+                          ),
+                          style: muted,
+                        ),
                       ],
                     ),
                   ],

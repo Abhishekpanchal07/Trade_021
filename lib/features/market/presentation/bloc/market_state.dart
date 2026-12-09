@@ -24,14 +24,13 @@ class MarketState {
     Map<String, Quote>? quotes,
     int? ticksPerSecondPerStock,
     bool? isLive,
-  }) =>
-      MarketState(
-        stocks: stocks,
-        quotes: quotes ?? this.quotes,
-        ticksPerSecondPerStock:
-            ticksPerSecondPerStock ?? this.ticksPerSecondPerStock,
-        isLive: isLive ?? this.isLive,
-      );
+  }) => MarketState(
+    stocks: stocks,
+    quotes: quotes ?? this.quotes,
+    ticksPerSecondPerStock:
+        ticksPerSecondPerStock ?? this.ticksPerSecondPerStock,
+    isLive: isLive ?? this.isLive,
+  );
 
   // `quotes` is compared by identity: every batch produces a new map, and
   // deep-comparing all quotes on each emit would be wasted work.

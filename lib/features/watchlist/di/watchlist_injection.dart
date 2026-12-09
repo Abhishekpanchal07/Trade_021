@@ -9,17 +9,15 @@ import '../presentation/bloc/watchlist_bloc.dart';
 /// Watchlist feature bindings.
 abstract final class WatchlistInjection {
   static void registerData(GetIt sl) {
-    sl.registerLazySingleton<WatchlistRepository>(
-      () {
-        final storage = sl<HiveStorage>();
-        return WatchlistRepositoryImpl(
-          box: storage.watchlists,
-          settings: storage.settings,
-          knownSymbols: _knownSymbols(sl),
-          ids: sl(),
-        );
-      },
-    );
+    sl.registerLazySingleton<WatchlistRepository>(() {
+      final storage = sl<HiveStorage>();
+      return WatchlistRepositoryImpl(
+        box: storage.watchlists,
+        settings: storage.settings,
+        knownSymbols: _knownSymbols(sl),
+        ids: sl(),
+      );
+    });
   }
 
   static void registerPresentation(GetIt sl) {
@@ -33,6 +31,7 @@ abstract final class WatchlistInjection {
   }
 
   /// Tradable symbols come from the market feature's interface.
-  static Set<String> _knownSymbols(GetIt sl) =>
-      {for (final s in sl<MarketRepository>().stocks) s.symbol};
+  static Set<String> _knownSymbols(GetIt sl) => {
+    for (final s in sl<MarketRepository>().stocks) s.symbol,
+  };
 }

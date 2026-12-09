@@ -25,20 +25,31 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: AppDimens.iconEmptyState, color: theme.colorScheme.outline),
+            Icon(
+              icon,
+              size: AppDimens.iconEmptyState,
+              color: theme.colorScheme.outline,
+            ),
             const SizedBox(height: AppDimens.space16),
-            Text(title,
-                style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             if (message != null) ...[
               const SizedBox(height: AppDimens.space8),
               Text(
                 message!,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[const SizedBox(height: AppDimens.space20), action!],
+            if (action != null) ...[
+              const SizedBox(height: AppDimens.space20),
+              action!,
+            ],
           ],
         ),
       ),

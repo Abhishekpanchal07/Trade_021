@@ -59,17 +59,23 @@ class _WalletHeader extends StatelessWidget {
       padding: const EdgeInsets.all(AppDimens.space16),
       child: Row(
         children: [
-          Icon(Icons.account_balance_wallet_outlined,
-              color: theme.colorScheme.primary),
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            color: theme.colorScheme.primary,
+          ),
           const SizedBox(width: AppDimens.space12),
           Expanded(
-            child: Text(AppStrings.availableBalance,
-                style: theme.textTheme.bodyMedium),
+            child: Text(
+              AppStrings.availableBalance,
+              style: theme.textTheme.bodyMedium,
+            ),
           ),
           Text(
             Formatters.rupees(balance),
-            style: numericStyle(context, base: theme.textTheme.titleLarge)
-                .copyWith(fontWeight: FontWeight.w600),
+            style: numericStyle(
+              context,
+              base: theme.textTheme.titleLarge,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -92,7 +98,9 @@ class _OrderRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(
-          horizontal: AppDimens.space12, vertical: AppDimens.space8),
+        horizontal: AppDimens.space12,
+        vertical: AppDimens.space8,
+      ),
       child: Row(
         children: [
           Container(
@@ -102,19 +110,26 @@ class _OrderRow extends StatelessWidget {
               color: sideColor.withAlpha(AppColors.badgeTintAlpha),
               borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
             ),
-            child: Text(order.side.label,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(color: sideColor, fontWeight: FontWeight.w700)),
+            child: Text(
+              order.side.label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: sideColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           const SizedBox(width: AppDimens.space12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(order.symbol,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600)),
+                Text(
+                  order.symbol,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 Text(
                   AppStrings.orderLine(
                     Formatters.quantity(order.quantity),
@@ -129,14 +144,16 @@ class _OrderRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(Formatters.rupees(order.value),
-                  style: numericStyle(context,
-                      base: theme.textTheme.bodyMedium)),
+              Text(
+                Formatters.rupees(order.value),
+                style: numericStyle(context, base: theme.textTheme.bodyMedium),
+              ),
               if (realized != null)
                 Text(
                   AppStrings.pnlInline(Formatters.signedRupees(realized)),
                   style: small.copyWith(
-                      color: colors.forSign(realized.paise.sign)),
+                    color: colors.forSign(realized.paise.sign),
+                  ),
                 ),
             ],
           ),

@@ -49,14 +49,13 @@ class MarketColors extends ThemeExtension<MarketColors> {
     Color? neutral,
     Color? upFlash,
     Color? downFlash,
-  }) =>
-      MarketColors(
-        up: up ?? this.up,
-        down: down ?? this.down,
-        neutral: neutral ?? this.neutral,
-        upFlash: upFlash ?? this.upFlash,
-        downFlash: downFlash ?? this.downFlash,
-      );
+  }) => MarketColors(
+    up: up ?? this.up,
+    down: down ?? this.down,
+    neutral: neutral ?? this.neutral,
+    upFlash: upFlash ?? this.upFlash,
+    downFlash: downFlash ?? this.downFlash,
+  );
 
   @override
   MarketColors lerp(MarketColors? other, double t) {
@@ -76,8 +75,10 @@ abstract final class AppTheme {
   static ThemeData dark() => _build(Brightness.dark, MarketColors.dark);
 
   static ThemeData _build(Brightness brightness, MarketColors market) {
-    final scheme =
-        ColorScheme.fromSeed(seedColor: AppColors.seed, brightness: brightness);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppColors.seed,
+      brightness: brightness,
+    );
     return ThemeData(
       colorScheme: scheme,
       useMaterial3: true,

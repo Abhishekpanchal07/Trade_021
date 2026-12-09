@@ -14,7 +14,8 @@ abstract final class OrderValidator {
   /// Returns either a quantity or a [ValidationFailure] describing exactly
   /// what is wrong (empty, fractional, negative, zero, too large).
   static ({int? quantity, ValidationFailure? failure}) parseQuantity(
-      String input) {
+    String input,
+  ) {
     final text = input.trim();
     ValidationFailure fail(String m) => ValidationFailure(m);
 
@@ -25,10 +26,7 @@ abstract final class OrderValidator {
       return (quantity: null, failure: fail(AppStrings.quantityPositive));
     }
     if (RegExp(r'^\d*[.,]\d*$').hasMatch(text)) {
-      return (
-        quantity: null,
-        failure: fail(AppStrings.quantityWhole),
-      );
+      return (quantity: null, failure: fail(AppStrings.quantityWhole));
     }
     if (!RegExp(r'^\d+$').hasMatch(text)) {
       return (quantity: null, failure: fail(AppStrings.quantityInvalid));
@@ -64,7 +62,9 @@ abstract final class OrderValidator {
         if (value > balance) {
           return InsufficientFundsFailure(
             AppStrings.insufficientFunds(
-                Formatters.rupees(value), Formatters.rupees(balance)),
+              Formatters.rupees(value),
+              Formatters.rupees(balance),
+            ),
           );
         }
       case OrderSide.sell:
@@ -74,7 +74,10 @@ abstract final class OrderValidator {
         if (quantity > heldQuantity) {
           return InsufficientHoldingsFailure(
             AppStrings.holdOnly(
-                Formatters.quantity(heldQuantity), heldQuantity, symbol),
+              Formatters.quantity(heldQuantity),
+              heldQuantity,
+              symbol,
+            ),
           );
         }
     }

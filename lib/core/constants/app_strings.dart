@@ -135,7 +135,8 @@ abstract final class AppStrings {
   // ── Holdings ────────────────────────────────────────────────────────────
   static const holdingsTitle = 'Holdings';
   static const noHoldings = 'No holdings yet';
-  static const noHoldingsMessage = 'Buy a stock from the Watchlist or Markets '
+  static const noHoldingsMessage =
+      'Buy a stock from the Watchlist or Markets '
       'tab and it will show up here with live P&L.';
   static const totalPnl = 'Total P&L';
   static const invested = 'Invested';
@@ -164,7 +165,17 @@ abstract final class AppStrings {
   // ── Formatting ──────────────────────────────────────────────────────────
   static const rupeeSymbol = '₹';
   static const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 }

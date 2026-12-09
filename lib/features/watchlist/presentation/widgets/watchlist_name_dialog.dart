@@ -27,16 +27,15 @@ class WatchlistNameDialog extends StatefulWidget {
     required List<Watchlist> existing,
     String initialName = '',
     String? excludingId,
-  }) =>
-      showDialog<String>(
-        context: context,
-        builder: (_) => WatchlistNameDialog(
-          title: title,
-          existing: existing,
-          initialName: initialName,
-          excludingId: excludingId,
-        ),
-      );
+  }) => showDialog<String>(
+    context: context,
+    builder: (_) => WatchlistNameDialog(
+      title: title,
+      existing: existing,
+      initialName: initialName,
+      excludingId: excludingId,
+    ),
+  );
 
   @override
   State<WatchlistNameDialog> createState() => _WatchlistNameDialogState();
@@ -44,8 +43,10 @@ class WatchlistNameDialog extends StatefulWidget {
 
 class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
   late final _controller = TextEditingController(text: widget.initialName)
-    ..selection =
-        TextSelection(baseOffset: 0, extentOffset: widget.initialName.length);
+    ..selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: widget.initialName.length,
+    );
   String? _error;
   bool _touched = false;
 
@@ -56,8 +57,10 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
   }
 
   String? _validate() => WatchlistRules.nameError(
-      _controller.text, widget.existing,
-      excludingId: widget.excludingId);
+    _controller.text,
+    widget.existing,
+    excludingId: widget.excludingId,
+  );
 
   void _submit() {
     final error = _validate();
@@ -84,7 +87,8 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
         textInputAction: TextInputAction.done,
         inputFormatters: [
           FilteringTextInputFormatter.allow(
-              RegExp(AppConfig.watchlistNameAllowedChars)),
+            RegExp(AppConfig.watchlistNameAllowedChars),
+          ),
         ],
         decoration: InputDecoration(
           labelText: AppStrings.watchlistNameLabel,
@@ -101,8 +105,7 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text(AppStrings.cancel),
         ),
-        FilledButton(
-            onPressed: _submit, child: const Text(AppStrings.save)),
+        FilledButton(onPressed: _submit, child: const Text(AppStrings.save)),
       ],
     );
   }

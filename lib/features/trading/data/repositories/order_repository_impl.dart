@@ -40,7 +40,8 @@ class OrderRepositoryImpl implements OrderRepository {
       await _box.put(order.id, OrderModel.toMap(order));
     } catch (e) {
       throw StorageFailure(
-          AppStrings.storageError(AppStrings.actionSaveOrder, e));
+        AppStrings.storageError(AppStrings.actionSaveOrder, e),
+      );
     }
     _store.value = List.unmodifiable([order, ..._store.value]);
   }

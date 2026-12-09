@@ -27,49 +27,55 @@ class StockQuoteRow extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      child: SizedBox(
-        height: AppDimens.quoteRowHeight,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.space12),
-          child: Row(
-            children: [
-              ?leading,
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(symbol,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                    if (name != null)
-                      Text(
-                        name!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              LiveQuote(
-                symbol: symbol,
-                builder: (context, quote) => Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    LtpText(quote: quote),
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppDimens.space6),
-                      child: SignedChangeText.forQuote(quote),
+      // Height comes from vertical padding + content, so rows grow with the
+      // user's text size instead of clipping.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimens.space12,
+          vertical: AppDimens.listRowVerticalPadding,
+        ),
+        child: Row(
+          children: [
+            ?leading,
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    symbol,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-                ),
+                  ),
+                  if (name != null)
+                    Text(
+                      name!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
               ),
-              ?trailing,
-            ],
-          ),
+            ),
+            LiveQuote(
+              symbol: symbol,
+              builder: (context, quote) => Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  LtpText(quote: quote),
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppDimens.space6),
+                    child: SignedChangeText.forQuote(quote),
+                  ),
+                ],
+              ),
+            ),
+            ?trailing,
+          ],
         ),
       ),
     );

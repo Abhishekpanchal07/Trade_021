@@ -8,8 +8,13 @@ import '../constants/storage_keys.dart';
 /// the app runs with `flutter pub get && flutter run` and no build_runner step.
 /// Each feature's data layer owns the (de)serialisation of its own records.
 class HiveStorage {
-  HiveStorage._(this.watchlists, this.wallet, this.holdings, this.orders,
-      this.settings);
+  HiveStorage._(
+    this.watchlists,
+    this.wallet,
+    this.holdings,
+    this.orders,
+    this.settings,
+  );
 
   final Box<dynamic> watchlists;
   final Box<dynamic> wallet;

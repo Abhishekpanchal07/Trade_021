@@ -46,7 +46,10 @@ class PortfolioSummary extends Equatable {
   });
 
   static const empty = PortfolioSummary(
-      invested: Money.zero, currentValue: Money.zero, holdingsCount: 0);
+    invested: Money.zero,
+    currentValue: Money.zero,
+    holdingsCount: 0,
+  );
 
   final Money invested;
   final Money currentValue;
@@ -86,13 +89,12 @@ abstract final class PortfolioCalculator {
   static List<HoldingValuation> valuate(
     Iterable<Holding> holdings,
     Money? Function(String symbol) ltpOf,
-  ) =>
-      [
-        for (final h in holdings)
-          // Fallback to average cost only if no price exists (unknown symbol),
-          // which shows a neutral zero P&L rather than crashing.
-          HoldingValuation(holding: h, ltp: ltpOf(h.symbol) ?? h.averageCost),
-      ];
+  ) => [
+    for (final h in holdings)
+      // Fallback to average cost only if no price exists (unknown symbol),
+      // which shows a neutral zero P&L rather than crashing.
+      HoldingValuation(holding: h, ltp: ltpOf(h.symbol) ?? h.averageCost),
+  ];
 
   static PortfolioSummary summarize(Iterable<HoldingValuation> rows) {
     var invested = Money.zero;
@@ -104,7 +106,10 @@ abstract final class PortfolioCalculator {
       count++;
     }
     return PortfolioSummary(
-        invested: invested, currentValue: current, holdingsCount: count);
+      invested: invested,
+      currentValue: current,
+      holdingsCount: count,
+    );
   }
 
   /// Returns symbols in display order. Ties break on symbol so the order is
@@ -116,8 +121,9 @@ abstract final class PortfolioCalculator {
     int compare(HoldingValuation a, HoldingValuation b) {
       final primary = switch (sort.field) {
         HoldingsSortField.pnl => a.pnl.compareTo(b.pnl),
-        HoldingsSortField.currentValue =>
-          a.currentValue.compareTo(b.currentValue),
+        HoldingsSortField.currentValue => a.currentValue.compareTo(
+          b.currentValue,
+        ),
         HoldingsSortField.symbol => a.symbol.compareTo(b.symbol),
       };
       final directed = sort.descending ? -primary : primary;

@@ -39,8 +39,8 @@ class PlaceOrder {
     required this._ids,
     DateTime Function()? clock,
     SerialExecutor? executor,
-  })  : _clock = clock ?? DateTime.now,
-        _executor = executor ?? SerialExecutor();
+  }) : _clock = clock ?? DateTime.now,
+       _executor = executor ?? SerialExecutor();
 
   final MarketRepository _market;
   final WalletRepository _wallet;
@@ -89,7 +89,8 @@ class PlaceOrder {
     switch (request.side) {
       case OrderSide.buy:
         newBalance = balance - value;
-        final updated = held?.addBuy(quantity: quantity, price: price) ??
+        final updated =
+            held?.addBuy(quantity: quantity, price: price) ??
             Holding(symbol: symbol, quantity: quantity, invested: value);
         await _wallet.setBalance(newBalance);
         await _holdings.upsert(updated);

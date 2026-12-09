@@ -24,18 +24,17 @@ class OrderTicketState extends Equatable {
     required Quote? quote,
     required Money balance,
     required int heldQuantity,
-  }) =>
-      OrderTicketState(
-        symbol: symbol,
-        stockName: stockName,
-        side: side,
-        quote: quote,
-        balance: balance,
-        heldQuantity: heldQuantity,
-        quantityText: '',
-        quantityTouched: false,
-        status: TicketStatus.editing,
-      );
+  }) => OrderTicketState(
+    symbol: symbol,
+    stockName: stockName,
+    side: side,
+    quote: quote,
+    balance: balance,
+    heldQuantity: heldQuantity,
+    quantityText: '',
+    quantityTouched: false,
+    status: TicketStatus.editing,
+  );
 
   final String symbol;
 
@@ -90,7 +89,11 @@ class OrderTicketState extends Equatable {
   int get maxQuantity => ltp == null
       ? 0
       : OrderValidator.maxAllowed(
-          side: side, ltp: ltp!, balance: balance, heldQuantity: heldQuantity);
+          side: side,
+          ltp: ltp!,
+          balance: balance,
+          heldQuantity: heldQuantity,
+        );
 
   /// Balance after the order, at the current LTP.
   Money? get projectedBalance {
@@ -127,32 +130,31 @@ class OrderTicketState extends Equatable {
     String? submitError,
     bool clearSubmitError = false,
     Order? placedOrder,
-  }) =>
-      OrderTicketState(
-        symbol: symbol,
-        stockName: stockName,
-        side: side ?? this.side,
-        quote: quote ?? this.quote,
-        balance: balance ?? this.balance,
-        heldQuantity: heldQuantity ?? this.heldQuantity,
-        quantityText: quantityText ?? this.quantityText,
-        quantityTouched: quantityTouched ?? this.quantityTouched,
-        status: status ?? this.status,
-        submitError: clearSubmitError ? null : (submitError ?? this.submitError),
-        placedOrder: placedOrder ?? this.placedOrder,
-      );
+  }) => OrderTicketState(
+    symbol: symbol,
+    stockName: stockName,
+    side: side ?? this.side,
+    quote: quote ?? this.quote,
+    balance: balance ?? this.balance,
+    heldQuantity: heldQuantity ?? this.heldQuantity,
+    quantityText: quantityText ?? this.quantityText,
+    quantityTouched: quantityTouched ?? this.quantityTouched,
+    status: status ?? this.status,
+    submitError: clearSubmitError ? null : (submitError ?? this.submitError),
+    placedOrder: placedOrder ?? this.placedOrder,
+  );
 
   @override
   List<Object?> get props => [
-        symbol,
-        side,
-        quote,
-        balance,
-        heldQuantity,
-        quantityText,
-        quantityTouched,
-        status,
-        submitError,
-        placedOrder,
-      ];
+    symbol,
+    side,
+    quote,
+    balance,
+    heldQuantity,
+    quantityText,
+    quantityTouched,
+    status,
+    submitError,
+    placedOrder,
+  ];
 }

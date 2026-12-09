@@ -30,22 +30,25 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     required this._wallet,
     required this._holdings,
     required this._placeOrder,
-  }) : super(OrderTicketState.initial(
-          symbol: symbol,
-          stockName: _market.stockFor(symbol)?.name,
-          side: initialSide,
-          quote: _market.latest(symbol),
-          balance: _wallet.balance,
-          heldQuantity: _holdings.holdingFor(symbol)?.quantity ?? 0,
-        )) {
+  }) : super(
+         OrderTicketState.initial(
+           symbol: symbol,
+           stockName: _market.stockFor(symbol)?.name,
+           side: initialSide,
+           quote: _market.latest(symbol),
+           balance: _wallet.balance,
+           heldQuantity: _holdings.holdingFor(symbol)?.quantity ?? 0,
+         ),
+       ) {
     _subscriptions = [
       _market.updates.listen((batch) {
         final quote = batch[symbol];
         if (quote != null) emit(state.copyWith(quote: quote));
       }),
       _wallet.watch().listen((b) => emit(state.copyWith(balance: b))),
-      _holdings.watch().listen((h) =>
-          emit(state.copyWith(heldQuantity: h[symbol]?.quantity ?? 0))),
+      _holdings.watch().listen(
+        (h) => emit(state.copyWith(heldQuantity: h[symbol]?.quantity ?? 0)),
+      ),
     ];
   }
 
@@ -58,11 +61,13 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
   void sideChanged(OrderSide side) =>
       emit(state.copyWith(side: side, clearSubmitError: true));
 
-  void quantityChanged(String text) => emit(state.copyWith(
-        quantityText: text,
-        quantityTouched: true,
-        clearSubmitError: true,
-      ));
+  void quantityChanged(String text) => emit(
+    state.copyWith(
+      quantityText: text,
+      quantityTouched: true,
+      clearSubmitError: true,
+    ),
+  );
 
   /// Fills the largest quantity currently allowed (balance- or holding-bound).
   void useMaxQuantity() {
@@ -75,23 +80,32 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
     emit(state.copyWith(quantityTouched: true));
     if (!state.canSubmit) return;
 
-    emit(state.copyWith(status: TicketStatus.submitting, clearSubmitError: true));
+    emit(
+      state.copyWith(status: TicketStatus.submitting, clearSubmitError: true),
+    );
     try {
-      final order = await _placeOrder(PlaceOrderRequest(
-        symbol: state.symbol,
-        side: state.side,
-        quantity: state.quantity!,
-      ));
+      final order = await _placeOrder(
+        PlaceOrderRequest(
+          symbol: state.symbol,
+          side: state.side,
+          quantity: state.quantity!,
+        ),
+      );
       if (isClosed) return;
       emit(state.copyWith(status: TicketStatus.success, placedOrder: order));
     } on Failure catch (f) {
       if (isClosed) return;
-      emit(state.copyWith(status: TicketStatus.editing, submitError: f.message));
+      emit(
+        state.copyWith(status: TicketStatus.editing, submitError: f.message),
+      );
     } catch (e) {
       if (isClosed) return;
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           status: TicketStatus.editing,
-          submitError: AppStrings.orderFailedGeneric));
+          submitError: AppStrings.orderFailedGeneric,
+        ),
+      );
     }
   }
 

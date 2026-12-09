@@ -18,11 +18,13 @@ part 'market_state.dart';
 /// rebuilds RELIANCE cells.
 class MarketBloc extends Bloc<MarketEvent, MarketState> {
   MarketBloc(this._repository)
-      : super(MarketState(
+    : super(
+        MarketState(
           stocks: _repository.stocks,
           quotes: _repository.snapshot,
           ticksPerSecondPerStock: _repository.ticksPerSecondPerStock,
-        )) {
+        ),
+      ) {
     on<MarketStarted>(_onStarted);
     on<MarketPaused>(_onPaused);
     on<MarketTickRateChanged>(_onTickRateChanged);
@@ -33,8 +35,9 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
   StreamSubscription<Map<String, Quote>>? _subscription;
 
   void _onStarted(MarketStarted event, Emitter<MarketState> emit) {
-    _subscription ??= _repository.updates
-        .listen((batch) => add(_MarketQuotesUpdated(batch)));
+    _subscription ??= _repository.updates.listen(
+      (batch) => add(_MarketQuotesUpdated(batch)),
+    );
     _repository.start();
     // Re-sync in case ticks arrived while we were paused/unsubscribed, so a
     // returning screen never shows stale prices.
@@ -51,8 +54,11 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     Emitter<MarketState> emit,
   ) async {
     await _repository.setTicksPerSecondPerStock(event.ticksPerSecondPerStock);
-    emit(state.copyWith(
-        ticksPerSecondPerStock: _repository.ticksPerSecondPerStock));
+    emit(
+      state.copyWith(
+        ticksPerSecondPerStock: _repository.ticksPerSecondPerStock,
+      ),
+    );
   }
 
   void _onQuotesUpdated(_MarketQuotesUpdated event, Emitter<MarketState> emit) {

@@ -51,7 +51,8 @@ class _LiveBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (isLive, rate) = context.select(
-        (MarketBloc b) => (b.state.isLive, b.state.ticksPerSecondPerStock));
+      (MarketBloc b) => (b.state.isLive, b.state.ticksPerSecondPerStock),
+    );
     final theme = Theme.of(context);
     final color = isLive ? AppColors.live : theme.colorScheme.outline;
     return Padding(
@@ -61,8 +62,10 @@ class _LiveBadge extends StatelessWidget {
         children: [
           Icon(Icons.circle, size: AppDimens.iconTiny, color: color),
           const SizedBox(width: AppDimens.space4),
-          Text(isLive ? AppStrings.feedLive(rate) : AppStrings.feedPaused,
-              style: theme.textTheme.labelSmall?.copyWith(color: color)),
+          Text(
+            isLive ? AppStrings.feedLive(rate) : AppStrings.feedPaused,
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          ),
         ],
       ),
     );

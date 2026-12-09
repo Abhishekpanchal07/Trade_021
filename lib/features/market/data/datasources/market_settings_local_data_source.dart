@@ -13,5 +13,6 @@ class MarketSettingsLocalDataSource {
     return value is int && value > 0 ? value : null;
   }
 
-  Future<void> writeTickRate(int value) => _box.put(StorageKeys.tickRate, value);
+  Future<void> writeTickRate(int value) =>
+      _box.put(StorageKeys.tickRate, value);
 }

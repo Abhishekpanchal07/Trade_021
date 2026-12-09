@@ -22,8 +22,8 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     required this._knownSymbols,
     required this._ids,
     DateTime Function()? clock,
-  })  : _clock = clock ?? DateTime.now,
-        super(const WatchlistState()) {
+  }) : _clock = clock ?? DateTime.now,
+       super(const WatchlistState()) {
     on<WatchlistStarted>(_onStarted);
     on<WatchlistCreated>(_onCreated);
     on<WatchlistRenamed>(_onRenamed);
@@ -40,54 +40,75 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   final DateTime Function() _clock;
 
   Future<void> _onStarted(
-      WatchlistStarted event, Emitter<WatchlistState> emit) async {
+    WatchlistStarted event,
+    Emitter<WatchlistState> emit,
+  ) async {
     try {
       final lists = await _repository.loadAll();
       final saved = _repository.selectedId;
       final selected = lists.any((w) => w.id == saved)
           ? saved
           : (lists.isEmpty ? null : lists.first.id);
-      emit(WatchlistState(
-        status: WatchlistStatus.ready,
-        watchlists: lists,
-        selectedId: selected,
-      ));
+      emit(
+        WatchlistState(
+          status: WatchlistStatus.ready,
+          watchlists: lists,
+          selectedId: selected,
+        ),
+      );
     } catch (e) {
-      emit(state
-          .copyWith(status: WatchlistStatus.failure)
-          .withMessage(AppStrings.loadWatchlistsFailed));
+      emit(
+        state
+            .copyWith(status: WatchlistStatus.failure)
+            .withMessage(AppStrings.loadWatchlistsFailed),
+      );
     }
   }
 
   Future<void> _onCreated(
-      WatchlistCreated event, Emitter<WatchlistState> emit) async {
+    WatchlistCreated event,
+    Emitter<WatchlistState> emit,
+  ) async {
     await _run(emit, () async {
       WatchlistRules.ensureCanCreate(state.watchlists);
       final name = WatchlistRules.validateName(event.name, state.watchlists);
       final created = Watchlist(
-          id: _ids.next(), name: name, symbols: const [], createdAt: _clock());
-      emit(state.copyWith(
-        watchlists: [...state.watchlists, created],
-        selectedId: created.id,
-      ));
+        id: _ids.next(),
+        name: name,
+        symbols: const [],
+        createdAt: _clock(),
+      );
+      emit(
+        state.copyWith(
+          watchlists: [...state.watchlists, created],
+          selectedId: created.id,
+        ),
+      );
       await _repository.save(created);
       await _repository.setSelectedId(created.id);
     });
   }
 
   Future<void> _onRenamed(
-      WatchlistRenamed event, Emitter<WatchlistState> emit) async {
+    WatchlistRenamed event,
+    Emitter<WatchlistState> emit,
+  ) async {
     await _run(emit, () async {
       final current = _require(event.id);
-      final name = WatchlistRules.validateName(event.name, state.watchlists,
-          excludingId: event.id);
+      final name = WatchlistRules.validateName(
+        event.name,
+        state.watchlists,
+        excludingId: event.id,
+      );
       if (name == current.name) return;
       await _replace(emit, current.renamed(name));
     });
   }
 
   Future<void> _onDeleted(
-      WatchlistDeleted event, Emitter<WatchlistState> emit) async {
+    WatchlistDeleted event,
+    Emitter<WatchlistState> emit,
+  ) async {
     await _run(emit, () async {
       final index = state.watchlists.indexWhere((w) => w.id == event.id);
       if (index < 0) return;
@@ -98,18 +119,22 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
             ? null
             : remaining[index.clamp(0, remaining.length - 1)].id;
       }
-      emit(state.copyWith(
-        watchlists: remaining,
-        selectedId: nextSelected,
-        clearSelected: nextSelected == null,
-      ));
+      emit(
+        state.copyWith(
+          watchlists: remaining,
+          selectedId: nextSelected,
+          clearSelected: nextSelected == null,
+        ),
+      );
       await _repository.delete(event.id);
       await _repository.setSelectedId(nextSelected);
     });
   }
 
   Future<void> _onSelected(
-      WatchlistSelected event, Emitter<WatchlistState> emit) async {
+    WatchlistSelected event,
+    Emitter<WatchlistState> emit,
+  ) async {
     if (state.byId(event.id) == null || state.selectedId == event.id) return;
     emit(state.copyWith(selectedId: event.id));
     // Selection is a convenience; a failed write is not worth an error.
@@ -121,19 +146,26 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   }
 
   Future<void> _onSymbolAdded(
-      WatchlistSymbolAdded event, Emitter<WatchlistState> emit) async {
+    WatchlistSymbolAdded event,
+    Emitter<WatchlistState> emit,
+  ) async {
     await _run(emit, () async {
       if (!_knownSymbols.contains(event.symbol)) {
         throw NotFoundFailure(AppStrings.unknownStock(event.symbol));
       }
       final current = _require(event.watchlistId);
       if (current.contains(event.symbol)) return;
-      await _replace(emit, current.withSymbol(event.symbol, index: event.index));
+      await _replace(
+        emit,
+        current.withSymbol(event.symbol, index: event.index),
+      );
     });
   }
 
   Future<void> _onSymbolRemoved(
-      WatchlistSymbolRemoved event, Emitter<WatchlistState> emit) async {
+    WatchlistSymbolRemoved event,
+    Emitter<WatchlistState> emit,
+  ) async {
     await _run(emit, () async {
       final current = _require(event.watchlistId);
       if (!current.contains(event.symbol)) return;
@@ -142,7 +174,9 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   }
 
   Future<void> _onSymbolMoved(
-      WatchlistSymbolMoved event, Emitter<WatchlistState> emit) async {
+    WatchlistSymbolMoved event,
+    Emitter<WatchlistState> emit,
+  ) async {
     await _run(emit, () async {
       final current = _require(event.watchlistId);
       if (event.oldIndex == event.newIndex) return;
@@ -151,20 +185,27 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   }
 
   Watchlist _require(String id) =>
-      state.byId(id) ?? (throw const NotFoundFailure(AppStrings.watchlistNotFound));
+      state.byId(id) ??
+      (throw const NotFoundFailure(AppStrings.watchlistNotFound));
 
   /// Emits [updated] in place of the watchlist with the same id, then saves.
   Future<void> _replace(Emitter<WatchlistState> emit, Watchlist updated) async {
-    emit(state.copyWith(watchlists: [
-      for (final w in state.watchlists) w.id == updated.id ? updated : w,
-    ]));
+    emit(
+      state.copyWith(
+        watchlists: [
+          for (final w in state.watchlists) w.id == updated.id ? updated : w,
+        ],
+      ),
+    );
     await _repository.save(updated);
   }
 
   /// Runs a mutation; validation failures become a message, storage failures
   /// additionally resync state from disk.
   Future<void> _run(
-      Emitter<WatchlistState> emit, Future<void> Function() body) async {
+    Emitter<WatchlistState> emit,
+    Future<void> Function() body,
+  ) async {
     try {
       await body();
     } on Failure catch (f) {
@@ -176,13 +217,16 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   Future<void> _resync(Emitter<WatchlistState> emit) async {
     try {
       final lists = await _repository.loadAll();
-      final selected =
-          lists.any((w) => w.id == state.selectedId) ? state.selectedId : null;
-      emit(state.copyWith(
-        watchlists: lists,
-        selectedId: selected ?? (lists.isEmpty ? null : lists.first.id),
-        clearSelected: selected == null && lists.isEmpty,
-      ));
+      final selected = lists.any((w) => w.id == state.selectedId)
+          ? state.selectedId
+          : null;
+      emit(
+        state.copyWith(
+          watchlists: lists,
+          selectedId: selected ?? (lists.isEmpty ? null : lists.first.id),
+          clearSelected: selected == null && lists.isEmpty,
+        ),
+      );
     } catch (_) {
       // Keep the in-memory state; the error was already surfaced.
     }

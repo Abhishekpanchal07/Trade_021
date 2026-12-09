@@ -7,8 +7,9 @@ abstract final class WatchlistRules {
   static const int maxNameLength = AppConfig.maxWatchlistNameLength;
   static const int maxWatchlists = AppConfig.maxWatchlists;
 
-  static final _validName =
-      RegExp('^(?:${AppConfig.watchlistNameAllowedChars})+\$');
+  static final _validName = RegExp(
+    '^(?:${AppConfig.watchlistNameAllowedChars})+\$',
+  );
 
   /// Returns the normalised name, or throws [ValidationFailure].
   ///
@@ -26,8 +27,9 @@ abstract final class WatchlistRules {
     if (name.length > maxNameLength) {
       throw ValidationFailure(AppStrings.nameTooLong(maxNameLength));
     }
-    final clash = existing.any((w) =>
-        w.id != excludingId && w.name.toLowerCase() == name.toLowerCase());
+    final clash = existing.any(
+      (w) => w.id != excludingId && w.name.toLowerCase() == name.toLowerCase(),
+    );
     if (clash) {
       throw ValidationFailure(AppStrings.nameExists(name));
     }

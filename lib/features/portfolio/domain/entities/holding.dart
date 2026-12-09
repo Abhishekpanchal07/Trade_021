@@ -25,10 +25,10 @@ class Holding extends Equatable {
 
   /// Adds a buy fill to the position.
   Holding addBuy({required int quantity, required Money price}) => Holding(
-        symbol: symbol,
-        quantity: this.quantity + quantity,
-        invested: invested + price.times(quantity),
-      );
+    symbol: symbol,
+    quantity: this.quantity + quantity,
+    invested: invested + price.times(quantity),
+  );
 
   /// Cost basis attributable to selling [sellQuantity] shares (pro-rata, so
   /// the average cost of the remaining shares is unchanged).

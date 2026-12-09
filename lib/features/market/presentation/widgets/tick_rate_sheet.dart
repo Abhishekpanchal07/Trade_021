@@ -9,10 +9,10 @@ class TickRateSheet extends StatelessWidget {
   const TickRateSheet({super.key});
 
   static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (_) => const TickRateSheet(),
-      );
+    context: context,
+    showDragHandle: true,
+    builder: (_) => const TickRateSheet(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -24,18 +24,26 @@ class TickRateSheet extends StatelessWidget {
       builder: (context, state) {
         final overall = state.ticksPerSecondPerStock * state.stocks.length;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(AppDimens.space16, 0,
-              AppDimens.space16, AppDimens.space24),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.space16,
+            0,
+            AppDimens.space16,
+            AppDimens.space24,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppStrings.feedTickRateTitle,
-                  style: theme.textTheme.titleMedium),
+              Text(
+                AppStrings.feedTickRateTitle,
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: AppDimens.space4),
               Text(
                 AppStrings.tickRateSummary(
-                    state.ticksPerSecondPerStock, overall),
+                  state.ticksPerSecondPerStock,
+                  overall,
+                ),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: AppDimens.space16),
@@ -47,9 +55,9 @@ class TickRateSheet extends StatelessWidget {
                     ChoiceChip(
                       label: Text(AppStrings.tickRateChip(rate)),
                       selected: rate == state.ticksPerSecondPerStock,
-                      onSelected: (_) => context
-                          .read<MarketBloc>()
-                          .add(MarketTickRateChanged(rate)),
+                      onSelected: (_) => context.read<MarketBloc>().add(
+                        MarketTickRateChanged(rate),
+                      ),
                     ),
                 ],
               ),
@@ -58,9 +66,9 @@ class TickRateSheet extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: const Text(AppStrings.feedRunning),
                 value: state.isLive,
-                onChanged: (on) => context
-                    .read<MarketBloc>()
-                    .add(on ? const MarketStarted() : const MarketPaused()),
+                onChanged: (on) => context.read<MarketBloc>().add(
+                  on ? const MarketStarted() : const MarketPaused(),
+                ),
               ),
             ],
           ),

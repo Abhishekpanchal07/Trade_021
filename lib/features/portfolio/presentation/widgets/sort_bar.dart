@@ -18,26 +18,28 @@ class SortBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sort = context.watch<HoldingsSortCubit>().state;
-    return SizedBox(
-      height: AppDimens.sortBarHeight,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.space12, vertical: AppDimens.space6),
+    // Sized by its chips + padding (no fixed height).
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.space12,
+        vertical: AppDimens.space6,
+      ),
+      child: Row(
         children: [
-          Center(
-            child: Text(AppStrings.sort,
-                style: Theme.of(context).textTheme.labelMedium),
-          ),
+          Text(AppStrings.sort, style: Theme.of(context).textTheme.labelMedium),
           const SizedBox(width: AppDimens.space8),
           for (final entry in _labels.entries) ...[
             FilterChip(
               label: Text(entry.value),
               showCheckmark: false,
               avatar: sort.field == entry.key
-                  ? Icon(sort.descending
-                      ? Icons.arrow_downward
-                      : Icons.arrow_upward, size: AppDimens.iconSmall)
+                  ? Icon(
+                      sort.descending
+                          ? Icons.arrow_downward
+                          : Icons.arrow_upward,
+                      size: AppDimens.iconSmall,
+                    )
                   : null,
               selected: sort.field == entry.key,
               onSelected: (_) =>

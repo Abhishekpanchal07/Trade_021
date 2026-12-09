@@ -10,11 +10,11 @@ abstract final class WatchlistModel {
   static const _createdAtMs = 'createdAtMs';
 
   static Map<String, Object> toMap(Watchlist w) => {
-        _id: w.id,
-        _name: w.name,
-        _symbols: w.symbols,
-        _createdAtMs: w.createdAt.millisecondsSinceEpoch,
-      };
+    _id: w.id,
+    _name: w.name,
+    _symbols: w.symbols,
+    _createdAtMs: w.createdAt.millisecondsSinceEpoch,
+  };
 
   /// Returns `null` for malformed records. Symbols not in [knownSymbols]
   /// (e.g. a delisted stock) and duplicates are dropped.
@@ -25,7 +25,10 @@ abstract final class WatchlistModel {
     final name = m[_name];
     final symbols = m[_symbols];
     final created = m[_createdAtMs];
-    if (id is! String || name is! String || symbols is! List || created is! int) {
+    if (id is! String ||
+        name is! String ||
+        symbols is! List ||
+        created is! int) {
       return null;
     }
     final seen = <String>{};

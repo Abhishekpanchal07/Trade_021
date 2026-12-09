@@ -22,8 +22,9 @@ class TradeApp extends StatefulWidget {
 }
 
 class _TradeAppState extends State<TradeApp> {
-  late final GoRouter _router =
-      AppRouter.create(initialLocation: widget.initialLocation);
+  late final GoRouter _router = AppRouter.create(
+    initialLocation: widget.initialLocation,
+  );
 
   @override
   void dispose() {

@@ -16,10 +16,13 @@ class PriceFlash extends StatefulWidget {
     super.key,
     required this.quote,
     required this.child,
-    this.borderRadius =
-        const BorderRadius.all(Radius.circular(AppDimens.radiusSmall)),
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(AppDimens.radiusSmall),
+    ),
     this.padding = const EdgeInsets.symmetric(
-        horizontal: AppDimens.space6, vertical: AppDimens.space2),
+      horizontal: AppDimens.space6,
+      vertical: AppDimens.space2,
+    ),
   });
 
   final Quote? quote;
@@ -33,8 +36,11 @@ class PriceFlash extends StatefulWidget {
 
 class _PriceFlashState extends State<PriceFlash>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: AppDurations.priceFlash, value: 1);
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppDurations.priceFlash,
+    value: 1,
+  );
   int _direction = 0;
 
   @override

@@ -365,14 +365,27 @@ class _SubmitBar extends StatelessWidget {
                 onPressed: canSubmit
                     ? () => context.read<OrderTicketCubit>().submit()
                     : null,
-                child: submitting
-                    ? const SizedBox.square(
+                // The label keeps its space while submitting so the button's
+                // padding-derived height never jumps.
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Visibility(
+                      visible: !submitting,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: Text(label),
+                    ),
+                    if (submitting)
+                      const SizedBox.square(
                         dimension: AppDimens.iconProgress,
                         child: CircularProgressIndicator(
                           strokeWidth: AppDimens.progressStroke,
                         ),
-                      )
-                    : Text(label),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

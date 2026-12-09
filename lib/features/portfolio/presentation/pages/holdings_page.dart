@@ -67,7 +67,9 @@ class _HoldingsList extends StatelessWidget {
     // resulting order differs (value equality on _SymbolOrder).
     final order = context.select((MarketBloc b) {
       final rows = PortfolioCalculator.valuate(
-          holdings.values, (s) => b.state.quoteFor(s)?.ltp);
+        holdings.values,
+        (s) => b.state.quoteFor(s)?.ltp,
+      );
       return _SymbolOrder(PortfolioCalculator.sortedSymbols(rows, sort));
     }).symbols;
 

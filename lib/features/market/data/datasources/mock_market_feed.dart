@@ -8,7 +8,6 @@ import '../../../../core/constants/app_durations.dart';
 import '../../../../core/money/money.dart';
 import '../../domain/entities/stock.dart';
 
-
 /// One raw trade print from the feed.
 class PriceTick {
   const PriceTick(this.symbol, this.price, this.timestamp);
@@ -35,9 +34,9 @@ class MockMarketFeed {
     this._ticksPerSecondPerStock = AppConfig.defaultTicksPerSecondPerStock,
     math.Random? random,
     DateTime Function()? clock,
-  })  : _random = random ?? math.Random(),
-        _clock = clock ?? DateTime.now,
-        _prices = {for (final s in _stocks) s.symbol: s.referencePrice.paise};
+  }) : _random = random ?? math.Random(),
+       _clock = clock ?? DateTime.now,
+       _prices = {for (final s in _stocks) s.symbol: s.referencePrice.paise};
 
   static const int tickSizePaise = AppConfig.tickSizePaise;
 
@@ -106,7 +105,9 @@ class MockMarketFeed {
     final stock = _stocks[_random.nextInt(_stocks.length)];
     final price = _nextPrice(stock);
     _prices[stock.symbol] = price;
-    _controller.add(PriceTick(stock.symbol, Money.paise(price), at ?? _clock()));
+    _controller.add(
+      PriceTick(stock.symbol, Money.paise(price), at ?? _clock()),
+    );
   }
 
   int _nextPrice(Stock stock) {

@@ -61,8 +61,9 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
 
   @override
   Future<void> save(Watchlist watchlist) => _guard(
-      () => _box.put(watchlist.id, WatchlistModel.toMap(watchlist)),
-      AppStrings.actionSaveWatchlist);
+    () => _box.put(watchlist.id, WatchlistModel.toMap(watchlist)),
+    AppStrings.actionSaveWatchlist,
+  );
 
   @override
   Future<void> delete(String id) =>
@@ -76,10 +77,11 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
 
   @override
   Future<void> setSelectedId(String? id) => _guard(
-      () => id == null
-          ? _settings.delete(StorageKeys.selectedWatchlistId)
-          : _settings.put(StorageKeys.selectedWatchlistId, id),
-      AppStrings.actionSaveSelection);
+    () => id == null
+        ? _settings.delete(StorageKeys.selectedWatchlistId)
+        : _settings.put(StorageKeys.selectedWatchlistId, id),
+    AppStrings.actionSaveSelection,
+  );
 
   Future<void> _guard(Future<void> Function() op, String what) async {
     try {

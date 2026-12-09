@@ -41,54 +41,65 @@ class WatchlistPage extends StatelessWidget {
                   ),
                 _WatchlistMenu(selected: selected, all: state.watchlists),
               ],
-              bottom: state.watchlists.isEmpty
-                  ? null
-                  : PreferredSize(
-                      preferredSize:
-                          const Size.fromHeight(AppDimens.chipBarHeight),
-                      child: _WatchlistTabs(
-                        watchlists: state.watchlists,
-                        selectedId: selected?.id,
-                      ),
-                    ),
             ),
-            body: switch (state.status) {
-              WatchlistStatus.loading =>
-                const Center(child: CircularProgressIndicator()),
-              WatchlistStatus.failure => EmptyState(
-                  icon: Icons.error_outline,
-                  title: AppStrings.loadWatchlistsFailed,
-                  action: FilledButton(
-                    onPressed: () => context
-                        .read<WatchlistBloc>()
-                        .add(const WatchlistStarted()),
-                    child: const Text(AppStrings.retry),
+            body: Column(
+              children: [
+                if (state.watchlists.isNotEmpty)
+                  _WatchlistTabs(
+                    watchlists: state.watchlists,
+                    selectedId: selected?.id,
                   ),
-                ),
-              WatchlistStatus.ready => selected == null
-                  ? EmptyState(
-                      icon: Icons.list_alt,
-                      title: AppStrings.noWatchlists,
-                      message: AppStrings.noWatchlistsMessage,
-                      action: FilledButton.icon(
-                        icon: const Icon(Icons.add),
-                        label: const Text(AppStrings.newWatchlist),
-                        onPressed: () => _create(context, state.watchlists),
-                      ),
-                    )
-                  : _WatchlistBody(watchlist: selected),
-            },
+                Expanded(child: _body(context, state, selected)),
+              ],
+            ),
           );
         },
       ),
     );
   }
+
+  Widget _body(
+    BuildContext context,
+    WatchlistState state,
+    Watchlist? selected,
+  ) {
+    return switch (state.status) {
+      WatchlistStatus.loading => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      WatchlistStatus.failure => EmptyState(
+        icon: Icons.error_outline,
+        title: AppStrings.loadWatchlistsFailed,
+        action: FilledButton(
+          onPressed: () =>
+              context.read<WatchlistBloc>().add(const WatchlistStarted()),
+          child: const Text(AppStrings.retry),
+        ),
+      ),
+      WatchlistStatus.ready =>
+        selected == null
+            ? EmptyState(
+                icon: Icons.list_alt,
+                title: AppStrings.noWatchlists,
+                message: AppStrings.noWatchlistsMessage,
+                action: FilledButton.icon(
+                  icon: const Icon(Icons.add),
+                  label: const Text(AppStrings.newWatchlist),
+                  onPressed: () => _create(context, state.watchlists),
+                ),
+              )
+            : _WatchlistBody(watchlist: selected),
+    };
+  }
 }
 
 Future<void> _create(BuildContext context, List<Watchlist> all) async {
   final bloc = context.read<WatchlistBloc>();
-  final name = await WatchlistNameDialog.show(context,
-      title: AppStrings.newWatchlist, existing: all);
+  final name = await WatchlistNameDialog.show(
+    context,
+    title: AppStrings.newWatchlist,
+    existing: all,
+  );
   if (name != null) bloc.add(WatchlistCreated(name));
 }
 
@@ -100,12 +111,14 @@ class _WatchlistTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppDimens.chipBarHeight,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.space12, vertical: AppDimens.space6),
+    // Sized by its chips + padding (no fixed height).
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.space12,
+        vertical: AppDimens.space6,
+      ),
+      child: Row(
         children: [
           for (final w in watchlists) ...[
             ChoiceChip(
@@ -141,12 +154,18 @@ class _WatchlistMenu extends StatelessWidget {
       onSelected: (action) => _handle(context, action),
       itemBuilder: (_) => [
         const PopupMenuItem(
-            value: _MenuAction.create, child: Text(AppStrings.newWatchlist)),
+          value: _MenuAction.create,
+          child: Text(AppStrings.newWatchlist),
+        ),
         if (selected != null) ...[
           const PopupMenuItem(
-              value: _MenuAction.rename, child: Text(AppStrings.rename)),
+            value: _MenuAction.rename,
+            child: Text(AppStrings.rename),
+          ),
           const PopupMenuItem(
-              value: _MenuAction.delete, child: Text(AppStrings.delete)),
+            value: _MenuAction.delete,
+            child: Text(AppStrings.delete),
+          ),
         ],
       ],
     );
@@ -174,9 +193,11 @@ class _WatchlistMenu extends StatelessWidget {
           context: context,
           builder: (ctx) => AlertDialog(
             title: Text(AppStrings.deleteWatchlistTitle(current.name)),
-            content: Text(current.symbols.isEmpty
-                ? AppStrings.emptyWatchlistOnDelete
-                : AppStrings.deleteWatchlistMessage(current.symbols.length)),
+            content: Text(
+              current.symbols.isEmpty
+                  ? AppStrings.emptyWatchlistOnDelete
+                  : AppStrings.deleteWatchlistMessage(current.symbols.length),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
@@ -205,14 +226,17 @@ class _WatchlistBody extends StatelessWidget {
     bloc.add(WatchlistSymbolRemoved(watchlist.id, symbol));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(AppStrings.symbolRemoved(symbol, watchlist.name)),
-        action: SnackBarAction(
-          label: AppStrings.undo,
-          onPressed: () => bloc.add(
-              WatchlistSymbolAdded(watchlist.id, symbol, index: index)),
+      ..showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.symbolRemoved(symbol, watchlist.name)),
+          action: SnackBarAction(
+            label: AppStrings.undo,
+            onPressed: () => bloc.add(
+              WatchlistSymbolAdded(watchlist.id, symbol, index: index),
+            ),
+          ),
         ),
-      ));
+      );
   }
 
   @override
@@ -234,9 +258,9 @@ class _WatchlistBody extends StatelessWidget {
     return ReorderableListView.builder(
       buildDefaultDragHandles: false,
       itemCount: watchlist.symbols.length,
-      onReorderItem: (oldIndex, newIndex) => context
-          .read<WatchlistBloc>()
-          .add(WatchlistSymbolMoved(watchlist.id, oldIndex, newIndex)),
+      onReorderItem: (oldIndex, newIndex) => context.read<WatchlistBloc>().add(
+        WatchlistSymbolMoved(watchlist.id, oldIndex, newIndex),
+      ),
       itemBuilder: (context, index) {
         final symbol = watchlist.symbols[index];
         // Key by watchlist + symbol (never by index): the row's widget state
@@ -249,17 +273,20 @@ class _WatchlistBody extends StatelessWidget {
             color: Theme.of(context).colorScheme.errorContainer,
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: AppDimens.space20),
-            child: Icon(Icons.delete_outline,
-                color: Theme.of(context).colorScheme.onErrorContainer),
+            child: Icon(
+              Icons.delete_outline,
+              color: Theme.of(context).colorScheme.onErrorContainer,
+            ),
           ),
           onDismissed: (_) => _remove(context, symbol),
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
-                  bottom:
-                      BorderSide(
-                      color: Theme.of(context).dividerColor,
-                      width: AppDimens.hairline)),
+                bottom: BorderSide(
+                  color: Theme.of(context).dividerColor,
+                  width: AppDimens.hairline,
+                ),
+              ),
             ),
             child: StockQuoteRow(
               symbol: symbol,

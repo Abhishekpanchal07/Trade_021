@@ -25,8 +25,9 @@ class StockPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stocks = context.select((MarketBloc b) => b.state.stocks);
-    final watchlist =
-        context.select((WatchlistBloc b) => b.state.byId(watchlistId));
+    final watchlist = context.select(
+      (WatchlistBloc b) => b.state.byId(watchlistId),
+    );
     final theme = Theme.of(context);
 
     if (watchlist == null) return const SizedBox.shrink();
@@ -39,15 +40,23 @@ class StockPickerSheet extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
-                AppDimens.space16, 0, AppDimens.space16, AppDimens.space8),
+              AppDimens.space16,
+              0,
+              AppDimens.space16,
+              AppDimens.space8,
+            ),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(AppStrings.addTo(watchlist.name),
-                      style: theme.textTheme.titleMedium),
+                  child: Text(
+                    AppStrings.addTo(watchlist.name),
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
-                Text(AppStrings.countOf(watchlist.symbols.length, stocks.length),
-                    style: theme.textTheme.labelMedium),
+                Text(
+                  AppStrings.countOf(watchlist.symbols.length, stocks.length),
+                  style: theme.textTheme.labelMedium,
+                ),
               ],
             ),
           ),
@@ -63,17 +72,23 @@ class StockPickerSheet extends StatelessWidget {
                   key: ValueKey(stock.symbol),
                   value: added,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(stock.symbol,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(
+                    stock.symbol,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(stock.name),
                   secondary: LiveQuote(
                     symbol: stock.symbol,
                     builder: (context, quote) => LtpText(
-                        quote: quote, style: theme.textTheme.bodyMedium),
+                      quote: quote,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
-                  onChanged: (_) => context.read<WatchlistBloc>().add(added
-                      ? WatchlistSymbolRemoved(watchlistId, stock.symbol)
-                      : WatchlistSymbolAdded(watchlistId, stock.symbol)),
+                  onChanged: (_) => context.read<WatchlistBloc>().add(
+                    added
+                        ? WatchlistSymbolRemoved(watchlistId, stock.symbol)
+                        : WatchlistSymbolAdded(watchlistId, stock.symbol),
+                  ),
                 );
               },
             ),

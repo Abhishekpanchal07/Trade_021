@@ -16,22 +16,34 @@ class PortfolioSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final summary = context.select((MarketBloc b) => PortfolioCalculator
-        .summarize(PortfolioCalculator.valuate(
-            holdings.values, (s) => b.state.quoteFor(s)?.ltp)));
+    final summary = context.select(
+      (MarketBloc b) => PortfolioCalculator.summarize(
+        PortfolioCalculator.valuate(
+          holdings.values,
+          (s) => b.state.quoteFor(s)?.ltp,
+        ),
+      ),
+    );
 
     final theme = Theme.of(context);
     final colors = MarketColors.of(context);
     final pnlColor = colors.forSign(summary.pnl.paise.sign);
-    final label = theme.textTheme.labelMedium
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final value = numericStyle(context, base: theme.textTheme.titleMedium)
-        .copyWith(fontWeight: FontWeight.w600);
+    final label = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final value = numericStyle(
+      context,
+      base: theme.textTheme.titleMedium,
+    ).copyWith(fontWeight: FontWeight.w600);
 
     return RepaintBoundary(
       child: Card(
-        margin: const EdgeInsets.fromLTRB(AppDimens.space12, AppDimens.space8,
-            AppDimens.space12, AppDimens.space4),
+        margin: const EdgeInsets.fromLTRB(
+          AppDimens.space12,
+          AppDimens.space8,
+          AppDimens.space12,
+          AppDimens.space4,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(AppDimens.space16),
           child: Column(
@@ -45,16 +57,18 @@ class PortfolioSummaryCard extends StatelessWidget {
                 children: [
                   Text(
                     Formatters.signedRupees(summary.pnl),
-                    style: numericStyle(context,
-                            base: theme.textTheme.headlineSmall)
-                        .copyWith(color: pnlColor, fontWeight: FontWeight.w700),
+                    style: numericStyle(
+                      context,
+                      base: theme.textTheme.headlineSmall,
+                    ).copyWith(color: pnlColor, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: AppDimens.space8),
                   Text(
                     Formatters.signedPercent(summary.pnlBasisPoints),
-                    style: numericStyle(context,
-                            base: theme.textTheme.titleSmall)
-                        .copyWith(color: pnlColor),
+                    style: numericStyle(
+                      context,
+                      base: theme.textTheme.titleSmall,
+                    ).copyWith(color: pnlColor),
                   ),
                 ],
               ),
@@ -75,8 +89,10 @@ class PortfolioSummaryCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(AppStrings.currentValue, style: label),
-                        Text(Formatters.rupees(summary.currentValue),
-                            style: value),
+                        Text(
+                          Formatters.rupees(summary.currentValue),
+                          style: value,
+                        ),
                       ],
                     ),
                   ),

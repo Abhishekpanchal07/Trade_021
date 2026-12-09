@@ -35,14 +35,14 @@ class Quote extends Equatable {
   int get changeBasisPoints => change.basisPointsOf(previousClose);
 
   Quote next(Money price, DateTime at) => Quote(
-        symbol: symbol,
-        ltp: price,
-        previousClose: previousClose,
-        dayHigh: price > dayHigh ? price : dayHigh,
-        dayLow: price < dayLow ? price : dayLow,
-        sequence: sequence + 1,
-        timestamp: at,
-      );
+    symbol: symbol,
+    ltp: price,
+    previousClose: previousClose,
+    dayHigh: price > dayHigh ? price : dayHigh,
+    dayLow: price < dayLow ? price : dayLow,
+    sequence: sequence + 1,
+    timestamp: at,
+  );
 
   // Identity of a quote is (symbol, sequence); comparing the rest is redundant.
   @override

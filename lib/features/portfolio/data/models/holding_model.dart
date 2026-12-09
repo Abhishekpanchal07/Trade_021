@@ -10,10 +10,10 @@ abstract final class HoldingModel {
   static const _investedPaise = 'investedPaise';
 
   static Map<String, Object> toMap(Holding h) => {
-        _symbol: h.symbol,
-        _quantity: h.quantity,
-        _investedPaise: h.invested.paise,
-      };
+    _symbol: h.symbol,
+    _quantity: h.quantity,
+    _investedPaise: h.invested.paise,
+  };
 
   /// Returns `null` for malformed records instead of throwing, so one bad
   /// entry cannot prevent the app from starting.
@@ -26,6 +26,9 @@ abstract final class HoldingModel {
     if (symbol is! String || quantity is! int || invested is! int) return null;
     if (quantity <= 0 || invested < 0) return null;
     return Holding(
-        symbol: symbol, quantity: quantity, invested: Money.paise(invested));
+      symbol: symbol,
+      quantity: quantity,
+      invested: Money.paise(invested),
+    );
   }
 }

@@ -5,6 +5,7 @@ abstract final class AppDimens {
   static const double space4 = 4;
   static const double space6 = 6;
   static const double space8 = 8;
+  static const double space10 = 10;
   static const double space12 = 12;
   static const double space16 = 16;
   static const double space20 = 20;
@@ -27,9 +28,8 @@ abstract final class AppDimens {
   static const double iconConfirmation = 64;
 
   // Components
-  static const double quoteRowHeight = 60;
-  static const double chipBarHeight = 48;
-  static const double sortBarHeight = 44;
+  /// Vertical padding of dense list rows; row height follows content.
+  static const double listRowVerticalPadding = space10;
   static const double sideBadgeWidth = 44;
   static const double progressStroke = 2;
   static const double hairline = 0.5;
@@ -40,6 +40,7 @@ abstract final class AppDimens {
   static const double pickerSheetMax = 0.95;
 
   static const int errorMaxLines = 2;
+
   /// One digit more than the largest allowed quantity (1,00,000), so typing
   /// past the limit shows the "Maximum … shares" error instead of the field
   /// silently refusing keys.

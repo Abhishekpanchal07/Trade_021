@@ -18,11 +18,10 @@ abstract final class RoutePaths {
   static const sideSell = 'sell';
 
   /// `/trade/RELIANCE?side=sell`
-  static String orderTicketFor(String symbol, {bool sell = false}) =>
-      Uri(
-        path: '/trade/${Uri.encodeComponent(symbol)}',
-        queryParameters: {sideQuery: sell ? sideSell : sideBuy},
-      ).toString();
+  static String orderTicketFor(String symbol, {bool sell = false}) => Uri(
+    path: '/trade/${Uri.encodeComponent(symbol)}',
+    queryParameters: {sideQuery: sell ? sideSell : sideBuy},
+  ).toString();
 
   /// `/orders/<id>/confirmation`
   static String orderConfirmationFor(String orderId) =>

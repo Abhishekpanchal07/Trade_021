@@ -20,11 +20,11 @@ class LtpText extends StatelessWidget {
     return PriceFlash(
       quote: quote,
       child: Text(
-        quote == null
-            ? AppStrings.placeholder
-            : Formatters.rupees(quote!.ltp),
-        style: numericStyle(context, base: base)
-            .copyWith(fontWeight: FontWeight.w600),
+        quote == null ? AppStrings.placeholder : Formatters.rupees(quote!.ltp),
+        style: numericStyle(
+          context,
+          base: base,
+        ).copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -63,8 +63,10 @@ class SignedChangeText extends StatelessWidget {
     return Text(
       '${Formatters.signedRupees(change!, symbol: showSymbol)} '
       '(${Formatters.signedPercent(basisPoints!)})',
-      style: numericStyle(context, base: base)
-          .copyWith(color: colors.forSign(change!.paise.sign)),
+      style: numericStyle(
+        context,
+        base: base,
+      ).copyWith(color: colors.forSign(change!.paise.sign)),
       maxLines: 1,
       overflow: TextOverflow.fade,
       softWrap: false,

@@ -43,7 +43,8 @@ class HoldingsRepositoryImpl implements HoldingsRepository {
       await _box.put(holding.symbol, HoldingModel.toMap(holding));
     } catch (e) {
       throw StorageFailure(
-          AppStrings.storageError(AppStrings.actionSaveHolding, e));
+        AppStrings.storageError(AppStrings.actionSaveHolding, e),
+      );
     }
     _store.value = Map.unmodifiable({..._store.value, holding.symbol: holding});
   }
@@ -54,9 +55,9 @@ class HoldingsRepositoryImpl implements HoldingsRepository {
       await _box.delete(symbol);
     } catch (e) {
       throw StorageFailure(
-          AppStrings.storageError(AppStrings.actionRemoveHolding, e));
+        AppStrings.storageError(AppStrings.actionRemoveHolding, e),
+      );
     }
-    _store.value =
-        Map.unmodifiable({..._store.value}..remove(symbol));
+    _store.value = Map.unmodifiable({..._store.value}..remove(symbol));
   }
 }

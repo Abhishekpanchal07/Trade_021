@@ -20,8 +20,9 @@ class OrderConfirmationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final order = context.select((OrdersCubit c) =>
-        c.state.where((o) => o.id == orderId).firstOrNull);
+    final order = context.select(
+      (OrdersCubit c) => c.state.where((o) => o.id == orderId).firstOrNull,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -72,12 +73,18 @@ class _OrderDetails extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppDimens.space24),
       children: [
-        Icon(Icons.check_circle,
-            size: AppDimens.iconConfirmation, color: sideColor),
+        Icon(
+          Icons.check_circle,
+          size: AppDimens.iconConfirmation,
+          color: sideColor,
+        ),
         const SizedBox(height: AppDimens.space12),
         Text(
           AppStrings.orderHeadline(
-              order.side.label, Formatters.quantity(order.quantity), order.symbol),
+            order.side.label,
+            Formatters.quantity(order.quantity),
+            order.symbol,
+          ),
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall,
         ),
@@ -92,17 +99,24 @@ class _OrderDetails extends StatelessWidget {
           margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.space16, vertical: AppDimens.space8),
+              horizontal: AppDimens.space16,
+              vertical: AppDimens.space8,
+            ),
             child: Column(
               children: [
                 _Row(AppStrings.orderValue, Formatters.rupees(order.value)),
                 _Row(AppStrings.price, Formatters.rupees(order.price)),
                 _Row(AppStrings.quantity, Formatters.quantity(order.quantity)),
                 if (realized != null)
-                  _Row(AppStrings.realisedPnl, Formatters.signedRupees(realized),
-                      color: colors.forSign(realized.paise.sign)),
-                _Row(AppStrings.balanceAfter,
-                    Formatters.rupees(order.balanceAfter)),
+                  _Row(
+                    AppStrings.realisedPnl,
+                    Formatters.signedRupees(realized),
+                    color: colors.forSign(realized.paise.sign),
+                  ),
+                _Row(
+                  AppStrings.balanceAfter,
+                  Formatters.rupees(order.balanceAfter),
+                ),
                 _Row(AppStrings.time, Formatters.dateTime(order.executedAt)),
                 _Row(AppStrings.orderId, _shortId(order.id)),
               ],
@@ -114,10 +128,11 @@ class _OrderDetails extends StatelessWidget {
   }
 }
 
-String _shortId(String id) => (id.length > AppDimens.shortIdLength
-        ? id.substring(0, AppDimens.shortIdLength)
-        : id)
-    .toUpperCase();
+String _shortId(String id) =>
+    (id.length > AppDimens.shortIdLength
+            ? id.substring(0, AppDimens.shortIdLength)
+            : id)
+        .toUpperCase();
 
 class _Row extends StatelessWidget {
   const _Row(this.label, this.value, {this.color});
@@ -134,9 +149,13 @@ class _Row extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-          Text(value,
-              style: numericStyle(context, base: theme.textTheme.bodyMedium)
-                  .copyWith(color: color)),
+          Text(
+            value,
+            style: numericStyle(
+              context,
+              base: theme.textTheme.bodyMedium,
+            ).copyWith(color: color),
+          ),
         ],
       ),
     );

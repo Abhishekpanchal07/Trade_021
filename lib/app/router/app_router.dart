@@ -30,7 +30,8 @@ abstract final class AppRouter {
             path: RoutePaths.orderTicket,
             builder: (context, state) => OrderTicketPage(
               symbol: state.pathParameters[RoutePaths.symbolParam]!,
-              initialSide: state.uri.queryParameters[RoutePaths.sideQuery] ==
+              initialSide:
+                  state.uri.queryParameters[RoutePaths.sideQuery] ==
                       RoutePaths.sideSell
                   ? OrderSide.sell
                   : OrderSide.buy,
@@ -58,10 +59,10 @@ abstract final class AppRouter {
 
   /// Tabs switch instantly, without a page transition.
   static GoRoute _tab(String path, Widget page) => GoRoute(
-        path: path,
-        pageBuilder: (context, state) =>
-            NoTransitionPage(key: state.pageKey, child: page),
-      );
+    path: path,
+    pageBuilder: (context, state) =>
+        NoTransitionPage(key: state.pageKey, child: page),
+  );
 }
 
 class _RouteErrorPage extends StatelessWidget {
@@ -69,14 +70,14 @@ class _RouteErrorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(),
-        body: EmptyState(
-          icon: Icons.link_off,
-          title: AppStrings.pageNotFound,
-          action: FilledButton(
-            onPressed: () => context.go(RoutePaths.watchlist),
-            child: const Text(AppStrings.done),
-          ),
-        ),
-      );
+    appBar: AppBar(),
+    body: EmptyState(
+      icon: Icons.link_off,
+      title: AppStrings.pageNotFound,
+      action: FilledButton(
+        onPressed: () => context.go(RoutePaths.watchlist),
+        child: const Text(AppStrings.done),
+      ),
+    ),
+  );
 }

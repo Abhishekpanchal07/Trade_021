@@ -12,8 +12,9 @@ class SerialExecutor {
 
   Future<T> run<T>(Future<T> Function() task) {
     final previous = _tail;
-    final result =
-        previous == null ? Future.sync(task) : previous.then((_) => task());
+    final result = previous == null
+        ? Future.sync(task)
+        : previous.then((_) => task());
     // The chain must survive failures: the next task runs regardless.
     _tail = result.then<void>((_) {}, onError: (Object _) {});
     return result;

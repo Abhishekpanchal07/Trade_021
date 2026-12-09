@@ -39,23 +39,28 @@ class WatchlistState extends Equatable {
     List<Watchlist>? watchlists,
     String? selectedId,
     bool clearSelected = false,
-  }) =>
-      WatchlistState(
-        status: status ?? this.status,
-        watchlists: watchlists ?? this.watchlists,
-        selectedId: clearSelected ? null : (selectedId ?? this.selectedId),
-        message: message,
-        messageId: messageId,
-      );
+  }) => WatchlistState(
+    status: status ?? this.status,
+    watchlists: watchlists ?? this.watchlists,
+    selectedId: clearSelected ? null : (selectedId ?? this.selectedId),
+    message: message,
+    messageId: messageId,
+  );
 
   WatchlistState withMessage(String text) => WatchlistState(
-        status: status,
-        watchlists: watchlists,
-        selectedId: selectedId,
-        message: text,
-        messageId: messageId + 1,
-      );
+    status: status,
+    watchlists: watchlists,
+    selectedId: selectedId,
+    message: text,
+    messageId: messageId + 1,
+  );
 
   @override
-  List<Object?> get props => [status, watchlists, selectedId, message, messageId];
+  List<Object?> get props => [
+    status,
+    watchlists,
+    selectedId,
+    message,
+    messageId,
+  ];
 }

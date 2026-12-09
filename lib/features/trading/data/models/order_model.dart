@@ -15,15 +15,15 @@ abstract final class OrderModel {
   static const _realizedPnlPaise = 'realizedPnlPaise';
 
   static Map<String, Object?> toMap(Order o) => {
-        _id: o.id,
-        _symbol: o.symbol,
-        _side: o.side.name,
-        _quantity: o.quantity,
-        _pricePaise: o.price.paise,
-        _executedAtMs: o.executedAt.millisecondsSinceEpoch,
-        _balanceAfterPaise: o.balanceAfter.paise,
-        _realizedPnlPaise: o.realizedPnl?.paise,
-      };
+    _id: o.id,
+    _symbol: o.symbol,
+    _side: o.side.name,
+    _quantity: o.quantity,
+    _pricePaise: o.price.paise,
+    _executedAtMs: o.executedAt.millisecondsSinceEpoch,
+    _balanceAfterPaise: o.balanceAfter.paise,
+    _realizedPnlPaise: o.realizedPnl?.paise,
+  };
 
   /// Returns `null` for malformed records.
   static Order? fromMap(Object? raw) {

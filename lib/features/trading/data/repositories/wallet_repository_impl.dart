@@ -9,10 +9,11 @@ import '../../domain/repositories/wallet_repository.dart';
 /// Wallet balance persisted as integer paise.
 class WalletRepositoryImpl implements WalletRepository {
   WalletRepositoryImpl(this._box, {Money initialBalance = defaultBalance})
-      : _store = ValueStore(_read(_box) ?? initialBalance);
+    : _store = ValueStore(_read(_box) ?? initialBalance);
 
-  static const Money defaultBalance =
-      Money.rupees(AppConfig.initialBalanceRupees);
+  static const Money defaultBalance = Money.rupees(
+    AppConfig.initialBalanceRupees,
+  );
 
   final Box<dynamic> _box;
   final ValueStore<Money> _store;
@@ -37,7 +38,8 @@ class WalletRepositoryImpl implements WalletRepository {
       await _box.put(StorageKeys.balancePaise, balance.paise);
     } catch (e) {
       throw StorageFailure(
-          AppStrings.storageError(AppStrings.actionSaveBalance, e));
+        AppStrings.storageError(AppStrings.actionSaveBalance, e),
+      );
     }
     _store.value = balance;
   }

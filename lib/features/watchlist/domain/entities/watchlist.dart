@@ -44,11 +44,11 @@ class Watchlist extends Equatable {
   }
 
   Watchlist _copy({String? name, List<String>? symbols}) => Watchlist(
-        id: id,
-        name: name ?? this.name,
-        symbols: List.unmodifiable(symbols ?? this.symbols),
-        createdAt: createdAt,
-      );
+    id: id,
+    name: name ?? this.name,
+    symbols: List.unmodifiable(symbols ?? this.symbols),
+    createdAt: createdAt,
+  );
 
   @override
   List<Object?> get props => [id, name, symbols, createdAt];
