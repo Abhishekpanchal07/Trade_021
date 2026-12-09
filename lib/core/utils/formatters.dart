@@ -1,3 +1,4 @@
+import '../constants/app_strings.dart';
 import '../money/money.dart';
 
 /// Pure string formatting for money and percentages.
@@ -12,7 +13,7 @@ abstract final class Formatters {
     final abs = value.paise.abs();
     final whole = _indianGrouping(abs ~/ 100);
     final fraction = (abs % 100).toString().padLeft(2, '0');
-    final body = '${symbol ? '₹' : ''}$whole.$fraction';
+    final body = '${symbol ? AppStrings.rupeeSymbol : ''}$whole.$fraction';
     return negative ? '-$body' : body;
   }
 
@@ -59,11 +60,8 @@ abstract final class Formatters {
 
   /// `09 Dec 2026, 14:03:21`.
   static String dateTime(DateTime t) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${t.day.toString().padLeft(2, '0')} ${months[t.month - 1]} '
+    return '${t.day.toString().padLeft(2, '0')} '
+        '${AppStrings.months[t.month - 1]} '
         '${t.year}, ${time(t)}';
   }
 }

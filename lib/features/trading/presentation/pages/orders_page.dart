@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -16,24 +17,25 @@ class OrdersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Orders')),
+      appBar: AppBar(title: const Text(AppStrings.ordersTitle)),
       body: Column(
         children: [
           const _WalletHeader(),
-          const Divider(height: 1),
+          const Divider(height: AppDimens.divider),
           Expanded(
             child: BlocBuilder<OrdersCubit, List<Order>>(
               builder: (context, orders) {
                 if (orders.isEmpty) {
                   return const EmptyState(
                     icon: Icons.receipt_long_outlined,
-                    title: 'No orders yet',
-                    message: 'Orders you place from the ticket appear here.',
+                    title: AppStrings.noOrders,
+                    message: AppStrings.noOrdersMessage,
                   );
                 }
                 return ListView.separated(
                   itemCount: orders.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) =>
+                      const Divider(height: AppDimens.divider),
                   itemBuilder: (context, i) =>
                       _OrderRow(key: ValueKey(orders[i].id), order: orders[i]),
                 );
@@ -54,14 +56,14 @@ class _WalletHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final balance = context.watch<WalletCubit>().state;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppDimens.space16),
       child: Row(
         children: [
           Icon(Icons.account_balance_wallet_outlined,
               color: theme.colorScheme.primary),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppDimens.space12),
           Expanded(
-            child: Text('Available balance',
+            child: Text(AppStrings.availableBalance,
                 style: theme.textTheme.bodyMedium),
           ),
           Text(
@@ -89,22 +91,23 @@ class _OrderRow extends StatelessWidget {
     final small = numericStyle(context, base: theme.textTheme.bodySmall);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppDimens.space12, vertical: AppDimens.space8),
       child: Row(
         children: [
           Container(
-            width: 44,
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            width: AppDimens.sideBadgeWidth,
+            padding: const EdgeInsets.symmetric(vertical: AppDimens.space2),
             decoration: BoxDecoration(
-              color: sideColor.withAlpha(30),
-              borderRadius: BorderRadius.circular(4),
+              color: sideColor.withAlpha(AppColors.badgeTintAlpha),
+              borderRadius: BorderRadius.circular(AppDimens.radiusSmall),
             ),
             child: Text(order.side.label,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall
                     ?.copyWith(color: sideColor, fontWeight: FontWeight.w700)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppDimens.space12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,9 +116,11 @@ class _OrderRow extends StatelessWidget {
                     style: theme.textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w600)),
                 Text(
-                  '${Formatters.quantity(order.quantity)} × '
-                  '${Formatters.rupees(order.price)} · '
-                  '${Formatters.dateTime(order.executedAt)}',
+                  AppStrings.orderLine(
+                    Formatters.quantity(order.quantity),
+                    Formatters.rupees(order.price),
+                    Formatters.dateTime(order.executedAt),
+                  ),
                   style: small,
                 ),
               ],
@@ -129,7 +134,7 @@ class _OrderRow extends StatelessWidget {
                       base: theme.textTheme.bodyMedium)),
               if (realized != null)
                 Text(
-                  'P&L ${Formatters.signedRupees(realized)}',
+                  AppStrings.pnlInline(Formatters.signedRupees(realized)),
                   style: small.copyWith(
                       color: colors.forSign(realized.paise.sign)),
                 ),

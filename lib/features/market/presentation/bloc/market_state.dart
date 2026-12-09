@@ -1,12 +1,12 @@
 part of 'market_bloc.dart';
 
 class MarketState {
-  const MarketState({
+  MarketState({
     required this.stocks,
     required this.quotes,
     required this.ticksPerSecondPerStock,
     this.isLive = false,
-  });
+  }) : _bySymbol = {for (final s in stocks) s.symbol: s};
 
   final List<Stock> stocks;
 
@@ -14,8 +14,11 @@ class MarketState {
   final Map<String, Quote> quotes;
   final int ticksPerSecondPerStock;
   final bool isLive;
+  final Map<String, Stock> _bySymbol;
 
   Quote? quoteFor(String symbol) => quotes[symbol];
+
+  Stock? stockFor(String symbol) => _bySymbol[symbol];
 
   MarketState copyWith({
     Map<String, Quote>? quotes,

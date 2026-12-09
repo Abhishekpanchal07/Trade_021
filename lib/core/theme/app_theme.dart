@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_colors.dart';
+
 /// Gain/loss colours, exposed as a theme extension so every price widget
 /// reads the same semantic colours in light and dark mode.
 @immutable
@@ -19,19 +21,19 @@ class MarketColors extends ThemeExtension<MarketColors> {
   final Color downFlash;
 
   static const light = MarketColors(
-    up: Color(0xFF0B8A4A),
-    down: Color(0xFFD32F2F),
-    neutral: Color(0xFF6B7280),
-    upFlash: Color(0x330B8A4A),
-    downFlash: Color(0x33D32F2F),
+    up: AppColors.upLight,
+    down: AppColors.downLight,
+    neutral: AppColors.neutralLight,
+    upFlash: AppColors.upFlashLight,
+    downFlash: AppColors.downFlashLight,
   );
 
   static const dark = MarketColors(
-    up: Color(0xFF34D399),
-    down: Color(0xFFF87171),
-    neutral: Color(0xFF9CA3AF),
-    upFlash: Color(0x4434D399),
-    downFlash: Color(0x44F87171),
+    up: AppColors.upDark,
+    down: AppColors.downDark,
+    neutral: AppColors.neutralDark,
+    upFlash: AppColors.upFlashDark,
+    downFlash: AppColors.downFlashDark,
   );
 
   /// Colour for a signed value (positive → up, negative → down).
@@ -70,14 +72,12 @@ class MarketColors extends ThemeExtension<MarketColors> {
 }
 
 abstract final class AppTheme {
-  static const _seed = Color(0xFF2563EB);
-
   static ThemeData light() => _build(Brightness.light, MarketColors.light);
   static ThemeData dark() => _build(Brightness.dark, MarketColors.dark);
 
   static ThemeData _build(Brightness brightness, MarketColors market) {
     final scheme =
-        ColorScheme.fromSeed(seedColor: _seed, brightness: brightness);
+        ColorScheme.fromSeed(seedColor: AppColors.seed, brightness: brightness);
     return ThemeData(
       colorScheme: scheme,
       useMaterial3: true,

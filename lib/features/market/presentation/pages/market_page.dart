@@ -1,7 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/navigation/routes.dart';
+import '../../../../core/constants/constants.dart';
+import '../../../../core/router/app_navigation.dart';
 import '../bloc/market_bloc.dart';
 import '../widgets/stock_quote_row.dart';
 import '../widgets/tick_rate_sheet.dart';
@@ -17,11 +18,11 @@ class MarketPage extends StatelessWidget {
     final stocks = context.select((MarketBloc b) => b.state.stocks);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Markets'),
+        title: const Text(AppStrings.marketsTitle),
         actions: [
           const _LiveBadge(),
           IconButton(
-            tooltip: 'Feed settings',
+            tooltip: AppStrings.feedSettingsTooltip,
             icon: const Icon(Icons.tune),
             onPressed: () => TickRateSheet.show(context),
           ),
@@ -29,7 +30,7 @@ class MarketPage extends StatelessWidget {
       ),
       body: ListView.separated(
         itemCount: stocks.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: AppDimens.divider),
         itemBuilder: (context, index) {
           final stock = stocks[index];
           return StockQuoteRow(
@@ -49,19 +50,18 @@ class _LiveBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.select(
+    final (isLive, rate) = context.select(
         (MarketBloc b) => (b.state.isLive, b.state.ticksPerSecondPerStock));
-    final (isLive, rate) = state;
     final theme = Theme.of(context);
-    final color = isLive ? Colors.green : theme.colorScheme.outline;
+    final color = isLive ? AppColors.live : theme.colorScheme.outline;
     return Padding(
-      padding: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsets.only(right: AppDimens.space4),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle, size: 8, color: color),
-          const SizedBox(width: 4),
-          Text(isLive ? 'LIVE · $rate/s' : 'PAUSED',
+          Icon(Icons.circle, size: AppDimens.iconTiny, color: color),
+          const SizedBox(width: AppDimens.space4),
+          Text(isLive ? AppStrings.feedLive(rate) : AppStrings.feedPaused,
               style: theme.textTheme.labelSmall?.copyWith(color: color)),
         ],
       ),

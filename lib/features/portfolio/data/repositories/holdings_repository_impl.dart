@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/value_store.dart';
 import '../../domain/entities/holding.dart';
@@ -19,7 +20,7 @@ class HoldingsRepositoryImpl implements HoldingsRepository {
     for (final key in box.keys) {
       final holding = HoldingModel.fromMap(box.get(key));
       if (holding == null) {
-        debugPrint('Skipping malformed holding record "$key"');
+        debugPrint(AppStrings.skippedRecord('holding', key));
         continue;
       }
       result[holding.symbol] = holding;
@@ -41,7 +42,8 @@ class HoldingsRepositoryImpl implements HoldingsRepository {
     try {
       await _box.put(holding.symbol, HoldingModel.toMap(holding));
     } catch (e) {
-      throw StorageFailure('Could not save holding: $e');
+      throw StorageFailure(
+          AppStrings.storageError(AppStrings.actionSaveHolding, e));
     }
     _store.value = Map.unmodifiable({..._store.value, holding.symbol: holding});
   }
@@ -51,7 +53,8 @@ class HoldingsRepositoryImpl implements HoldingsRepository {
     try {
       await _box.delete(symbol);
     } catch (e) {
-      throw StorageFailure('Could not remove holding: $e');
+      throw StorageFailure(
+          AppStrings.storageError(AppStrings.actionRemoveHolding, e));
     }
     _store.value =
         Map.unmodifiable({..._store.value}..remove(symbol));

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_dimens.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -19,16 +21,16 @@ class EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppDimens.space32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.outline),
-            const SizedBox(height: 16),
+            Icon(icon, size: AppDimens.iconEmptyState, color: theme.colorScheme.outline),
+            const SizedBox(height: AppDimens.space16),
             Text(title,
                 style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppDimens.space8),
               Text(
                 message!,
                 style: theme.textTheme.bodyMedium
@@ -36,7 +38,7 @@ class EmptyState extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[const SizedBox(height: 20), action!],
+            if (action != null) ...[const SizedBox(height: AppDimens.space20), action!],
           ],
         ),
       ),

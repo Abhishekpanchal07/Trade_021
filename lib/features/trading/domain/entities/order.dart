@@ -1,12 +1,13 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/money/money.dart';
 
 enum OrderSide {
   buy,
   sell;
 
-  String get label => this == buy ? 'BUY' : 'SELL';
+  String get label => this == buy ? AppStrings.buy : AppStrings.sell;
 }
 
 /// An executed (filled) simulated market order.

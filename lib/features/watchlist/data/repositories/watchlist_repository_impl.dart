@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/id_generator.dart';
 import '../../domain/entities/watchlist.dart';
 import '../../domain/repositories/watchlist_repository.dart';
 import '../models/watchlist_model.dart';
@@ -15,17 +17,13 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     required this._box,
     required this._settings,
     required this._knownSymbols,
-    required this._newId,
+    required this._ids,
   });
-
-  static const _selectedKey = 'selected_watchlist_id';
-  static const _seededKey = 'watchlists_seeded';
-  static const _starterSymbols = ['RELIANCE', 'TCS', 'HDFCBANK', 'INFY', 'ITC'];
 
   final Box<dynamic> _box;
   final Box<dynamic> _settings;
   final Set<String> _knownSymbols;
-  final String Function() _newId;
+  final IdGenerator _ids;
 
   @override
   Future<List<Watchlist>> loadAll() async {
@@ -34,7 +32,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     for (final key in _box.keys) {
       final w = WatchlistModel.fromMap(_box.get(key), _knownSymbols);
       if (w == null) {
-        debugPrint('Skipping malformed watchlist record "$key"');
+        debugPrint(AppStrings.skippedRecord('watchlist', key));
         continue;
       }
       lists.add(w);
@@ -44,13 +42,13 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   Future<void> _seedIfFirstLaunch() async {
-    if (_settings.get(_seededKey) == true) return;
+    if (_settings.get(StorageKeys.watchlistsSeeded) == true) return;
     if (_box.isEmpty) {
       final starter = Watchlist(
-        id: _newId(),
-        name: 'My Watchlist',
+        id: _ids.next(),
+        name: AppStrings.starterWatchlistName,
         symbols: [
-          for (final s in _starterSymbols)
+          for (final s in AppConfig.starterWatchlistSymbols)
             if (_knownSymbols.contains(s)) s,
         ],
         createdAt: DateTime.now(),
@@ -58,34 +56,36 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
       await save(starter);
       await setSelectedId(starter.id);
     }
-    await _settings.put(_seededKey, true);
+    await _settings.put(StorageKeys.watchlistsSeeded, true);
   }
 
   @override
   Future<void> save(Watchlist watchlist) => _guard(
       () => _box.put(watchlist.id, WatchlistModel.toMap(watchlist)),
-      'save watchlist');
+      AppStrings.actionSaveWatchlist);
 
   @override
   Future<void> delete(String id) =>
-      _guard(() => _box.delete(id), 'delete watchlist');
+      _guard(() => _box.delete(id), AppStrings.actionDeleteWatchlist);
 
   @override
   String? get selectedId {
-    final v = _settings.get(_selectedKey);
+    final v = _settings.get(StorageKeys.selectedWatchlistId);
     return v is String ? v : null;
   }
 
   @override
   Future<void> setSelectedId(String? id) => _guard(
-      () => id == null ? _settings.delete(_selectedKey) : _settings.put(_selectedKey, id),
-      'save selection');
+      () => id == null
+          ? _settings.delete(StorageKeys.selectedWatchlistId)
+          : _settings.put(StorageKeys.selectedWatchlistId, id),
+      AppStrings.actionSaveSelection);
 
   Future<void> _guard(Future<void> Function() op, String what) async {
     try {
       await op();
     } catch (e) {
-      throw StorageFailure('Could not $what: $e');
+      throw StorageFailure(AppStrings.storageError(what, e));
     }
   }
 }

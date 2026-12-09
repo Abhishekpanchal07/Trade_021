@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/navigation/routes.dart';
+import '../../../../core/router/app_navigation.dart';
+import '../../../../core/constants/constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../market/presentation/widgets/live_quote.dart';
@@ -32,7 +33,8 @@ class HoldingRow extends StatelessWidget {
     return InkWell(
       onTap: () => context.openOrderTicket(holding.symbol),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.space12, vertical: AppDimens.space8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -43,15 +45,20 @@ class HoldingRow extends StatelessWidget {
                   Text(holding.symbol,
                       style: theme.textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppDimens.space2),
                   Text(
-                    '${Formatters.quantity(holding.quantity)} sh · '
-                    'Avg ${Formatters.rupees(holding.averageCost)}',
+                    AppStrings.holdingQtyAvg(
+                      Formatters.quantity(holding.quantity),
+                      Formatters.rupees(holding.averageCost),
+                    ),
                     style: muted,
                   ),
-                  const SizedBox(height: 2),
-                  Text('Invested ${Formatters.rupees(holding.invested)}',
-                      style: muted),
+                  const SizedBox(height: AppDimens.space2),
+                  Text(
+                    AppStrings.investedAmount(
+                        Formatters.rupees(holding.invested)),
+                    style: muted,
+                  ),
                 ],
               ),
             ),
@@ -80,7 +87,7 @@ class HoldingRow extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         LtpText(quote: quote, style: theme.textTheme.bodySmall),
-                        Text('· ${Formatters.rupees(v.currentValue)}',
+                        Text(AppStrings.valueSuffix(Formatters.rupees(v.currentValue)),
                             style: muted),
                       ],
                     ),

@@ -10,17 +10,17 @@ void main() {
   final hive = TestHive();
   final known = {for (final s in StockCatalog.all) s.symbol};
   late Box<dynamic> listsBox, settingsBox;
-  var ids = 0;
+  final ids = FakeIdGenerator('w');
 
   WatchlistBloc buildBloc() => WatchlistBloc(
         repository: WatchlistRepositoryImpl(
           box: listsBox,
           settings: settingsBox,
           knownSymbols: known,
-          newId: () => 'w${ids++}',
+          ids: ids,
         ),
         knownSymbols: known,
-        newId: () => 'w${ids++}',
+        ids: ids,
       );
 
   /// Adds [event] and waits until the bloc has processed it and persisted.

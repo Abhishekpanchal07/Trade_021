@@ -1,58 +1,64 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../features/market/presentation/pages/market_page.dart';
-import '../features/portfolio/presentation/pages/holdings_page.dart';
-import '../features/trading/presentation/pages/orders_page.dart';
-import '../features/watchlist/presentation/pages/watchlist_page.dart';
+import '../core/constants/constants.dart';
 
-/// Bottom-navigation shell.
-///
-/// Only the visible tab is mounted. Offstage tabs would otherwise keep
-/// rebuilding their price cells on every tick for nothing; and since all
-/// state lives in app-level blocs, a returning tab immediately shows the
-/// current prices (never stale ones from when it was left).
-class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
+/// Bottom-navigation shell around the current tab ([child]).
+class HomeShell extends StatelessWidget {
+  const HomeShell({super.key, required this.location, required this.child});
 
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
+  /// Current route path, used to highlight the active tab.
+  final String location;
+  final Widget child;
 
-class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
-
-  static const _destinations = [
-    NavigationDestination(
+  static const _tabs = [
+    (
+      path: RoutePaths.watchlist,
+      destination: NavigationDestination(
         icon: Icon(Icons.star_outline),
         selectedIcon: Icon(Icons.star),
-        label: 'Watchlist'),
-    NavigationDestination(
+        label: AppStrings.navWatchlist,
+      ),
+    ),
+    (
+      path: RoutePaths.markets,
+      destination: NavigationDestination(
         icon: Icon(Icons.show_chart),
         selectedIcon: Icon(Icons.insights),
-        label: 'Markets'),
-    NavigationDestination(
+        label: AppStrings.navMarkets,
+      ),
+    ),
+    (
+      path: RoutePaths.holdings,
+      destination: NavigationDestination(
         icon: Icon(Icons.pie_chart_outline),
         selectedIcon: Icon(Icons.pie_chart),
-        label: 'Holdings'),
-    NavigationDestination(
+        label: AppStrings.navHoldings,
+      ),
+    ),
+    (
+      path: RoutePaths.orders,
+      destination: NavigationDestination(
         icon: Icon(Icons.receipt_long_outlined),
         selectedIcon: Icon(Icons.receipt_long),
-        label: 'Orders'),
+        label: AppStrings.navOrders,
+      ),
+    ),
   ];
+
+  int get _selectedIndex {
+    final index = _tabs.indexWhere((t) => location.startsWith(t.path));
+    return index < 0 ? 0 : index;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: switch (_index) {
-        0 => const WatchlistPage(),
-        1 => const MarketPage(),
-        2 => const HoldingsPage(),
-        _ => const OrdersPage(),
-      },
+      body: child,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        destinations: _destinations,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        selectedIndex: _selectedIndex,
+        destinations: [for (final t in _tabs) t.destination],
+        onDestinationSelected: (i) => context.go(_tabs[i].path),
       ),
     );
   }

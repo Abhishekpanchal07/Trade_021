@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/navigation/routes.dart';
+import '../../../../core/constants/constants.dart';
+import '../../../../core/router/app_navigation.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../market/domain/repositories/market_repository.dart';
+import '../../../market/presentation/bloc/market_bloc.dart';
 import '../../../market/presentation/widgets/stock_quote_row.dart';
 import '../../domain/entities/watchlist.dart';
 import '../bloc/watchlist_bloc.dart';
@@ -29,11 +30,11 @@ class WatchlistPage extends StatelessWidget {
           final selected = state.selected;
           return Scaffold(
             appBar: AppBar(
-              title: const Text('Watchlist'),
+              title: const Text(AppStrings.watchlistTitle),
               actions: [
                 if (selected != null)
                   IconButton(
-                    tooltip: 'Add stocks',
+                    tooltip: AppStrings.addStocks,
                     icon: const Icon(Icons.playlist_add),
                     onPressed: () =>
                         StockPickerSheet.show(context, selected.id),
@@ -43,7 +44,8 @@ class WatchlistPage extends StatelessWidget {
               bottom: state.watchlists.isEmpty
                   ? null
                   : PreferredSize(
-                      preferredSize: const Size.fromHeight(48),
+                      preferredSize:
+                          const Size.fromHeight(AppDimens.chipBarHeight),
                       child: _WatchlistTabs(
                         watchlists: state.watchlists,
                         selectedId: selected?.id,
@@ -55,22 +57,22 @@ class WatchlistPage extends StatelessWidget {
                 const Center(child: CircularProgressIndicator()),
               WatchlistStatus.failure => EmptyState(
                   icon: Icons.error_outline,
-                  title: 'Could not load watchlists',
+                  title: AppStrings.loadWatchlistsFailed,
                   action: FilledButton(
                     onPressed: () => context
                         .read<WatchlistBloc>()
                         .add(const WatchlistStarted()),
-                    child: const Text('Retry'),
+                    child: const Text(AppStrings.retry),
                   ),
                 ),
               WatchlistStatus.ready => selected == null
                   ? EmptyState(
                       icon: Icons.list_alt,
-                      title: 'No watchlists',
-                      message: 'Create a watchlist to track stocks.',
+                      title: AppStrings.noWatchlists,
+                      message: AppStrings.noWatchlistsMessage,
                       action: FilledButton.icon(
                         icon: const Icon(Icons.add),
-                        label: const Text('New watchlist'),
+                        label: const Text(AppStrings.newWatchlist),
                         onPressed: () => _create(context, state.watchlists),
                       ),
                     )
@@ -86,7 +88,7 @@ class WatchlistPage extends StatelessWidget {
 Future<void> _create(BuildContext context, List<Watchlist> all) async {
   final bloc = context.read<WatchlistBloc>();
   final name = await WatchlistNameDialog.show(context,
-      title: 'New watchlist', existing: all);
+      title: AppStrings.newWatchlist, existing: all);
   if (name != null) bloc.add(WatchlistCreated(name));
 }
 
@@ -99,23 +101,24 @@ class _WatchlistTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: AppDimens.chipBarHeight,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.space12, vertical: AppDimens.space6),
         children: [
           for (final w in watchlists) ...[
             ChoiceChip(
-              label: Text('${w.name} (${w.symbols.length})'),
+              label: Text(AppStrings.watchlistChip(w.name, w.symbols.length)),
               selected: w.id == selectedId,
               onSelected: (_) =>
                   context.read<WatchlistBloc>().add(WatchlistSelected(w.id)),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppDimens.space8),
           ],
           ActionChip(
-            avatar: const Icon(Icons.add, size: 18),
-            label: const Text('New'),
+            avatar: const Icon(Icons.add, size: AppDimens.iconChip),
+            label: const Text(AppStrings.newChip),
             onPressed: () => _create(context, watchlists),
           ),
         ],
@@ -138,10 +141,12 @@ class _WatchlistMenu extends StatelessWidget {
       onSelected: (action) => _handle(context, action),
       itemBuilder: (_) => [
         const PopupMenuItem(
-            value: _MenuAction.create, child: Text('New watchlist')),
+            value: _MenuAction.create, child: Text(AppStrings.newWatchlist)),
         if (selected != null) ...[
-          const PopupMenuItem(value: _MenuAction.rename, child: Text('Rename')),
-          const PopupMenuItem(value: _MenuAction.delete, child: Text('Delete')),
+          const PopupMenuItem(
+              value: _MenuAction.rename, child: Text(AppStrings.rename)),
+          const PopupMenuItem(
+              value: _MenuAction.delete, child: Text(AppStrings.delete)),
         ],
       ],
     );
@@ -157,7 +162,7 @@ class _WatchlistMenu extends StatelessWidget {
         if (current == null) return;
         final name = await WatchlistNameDialog.show(
           context,
-          title: 'Rename watchlist',
+          title: AppStrings.renameWatchlist,
           existing: all,
           initialName: current.name,
           excludingId: current.id,
@@ -168,19 +173,18 @@ class _WatchlistMenu extends StatelessWidget {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text('Delete "${current.name}"?'),
+            title: Text(AppStrings.deleteWatchlistTitle(current.name)),
             content: Text(current.symbols.isEmpty
-                ? 'This watchlist is empty.'
-                : 'Its ${current.symbols.length} stock(s) will be removed '
-                    'from this list. Holdings are not affected.'),
+                ? AppStrings.emptyWatchlistOnDelete
+                : AppStrings.deleteWatchlistMessage(current.symbols.length)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: const Text(AppStrings.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Delete'),
+                child: const Text(AppStrings.delete),
               ),
             ],
           ),
@@ -202,9 +206,9 @@ class _WatchlistBody extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('$symbol removed from ${watchlist.name}'),
+        content: Text(AppStrings.symbolRemoved(symbol, watchlist.name)),
         action: SnackBarAction(
-          label: 'UNDO',
+          label: AppStrings.undo,
           onPressed: () => bloc.add(
               WatchlistSymbolAdded(watchlist.id, symbol, index: index)),
         ),
@@ -216,17 +220,17 @@ class _WatchlistBody extends StatelessWidget {
     if (watchlist.symbols.isEmpty) {
       return EmptyState(
         icon: Icons.star_outline,
-        title: '${watchlist.name} is empty',
-        message: 'Add stocks to see their live prices here.',
+        title: AppStrings.emptyWatchlistTitle(watchlist.name),
+        message: AppStrings.emptyWatchlistMessage,
         action: FilledButton.icon(
           icon: const Icon(Icons.add),
-          label: const Text('Add stocks'),
+          label: const Text(AppStrings.addStocks),
           onPressed: () => StockPickerSheet.show(context, watchlist.id),
         ),
       );
     }
 
-    final market = context.read<MarketRepository>();
+    final market = context.read<MarketBloc>().state;
     return ReorderableListView.builder(
       buildDefaultDragHandles: false,
       itemCount: watchlist.symbols.length,
@@ -244,7 +248,7 @@ class _WatchlistBody extends StatelessWidget {
           background: Container(
             color: Theme.of(context).colorScheme.errorContainer,
             alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsets.only(right: AppDimens.space20),
             child: Icon(Icons.delete_outline,
                 color: Theme.of(context).colorScheme.onErrorContainer),
           ),
@@ -253,7 +257,9 @@ class _WatchlistBody extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(
                   bottom:
-                      BorderSide(color: Theme.of(context).dividerColor, width: 0.5)),
+                      BorderSide(
+                      color: Theme.of(context).dividerColor,
+                      width: AppDimens.hairline)),
             ),
             child: StockQuoteRow(
               symbol: symbol,
@@ -262,7 +268,7 @@ class _WatchlistBody extends StatelessWidget {
               trailing: ReorderableDragStartListener(
                 index: index,
                 child: const Padding(
-                  padding: EdgeInsets.only(left: 8),
+                  padding: EdgeInsets.only(left: AppDimens.space8),
                   child: Icon(Icons.drag_handle),
                 ),
               ),

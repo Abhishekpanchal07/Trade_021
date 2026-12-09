@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../../core/constants/app_durations.dart';
 import '../../domain/entities/quote.dart';
 import '../../domain/entities/stock.dart';
 import '../../domain/repositories/market_repository.dart';
@@ -21,7 +22,7 @@ class MarketRepositoryImpl implements MarketRepository {
     required this._feed,
     required List<Stock> stocks,
     this._settings,
-    this.batchWindow = const Duration(milliseconds: 50),
+    this.batchWindow = AppDurations.marketBatchWindow,
   }) : _stocks = List.unmodifiable(stocks) {
     final now = DateTime.now();
     for (final s in _stocks) {

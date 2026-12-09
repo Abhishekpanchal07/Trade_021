@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../market/presentation/bloc/market_bloc.dart';
 import '../../../market/presentation/widgets/live_quote.dart';
 import '../../../market/presentation/widgets/quote_figures.dart';
@@ -18,13 +19,7 @@ class StockPickerSheet extends StatelessWidget {
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
-        builder: (_) => MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: context.read<WatchlistBloc>()),
-            BlocProvider.value(value: context.read<MarketBloc>()),
-          ],
-          child: StockPickerSheet(watchlistId: watchlistId),
-        ),
+        builder: (_) => StockPickerSheet(watchlistId: watchlistId),
       );
 
   @override
@@ -38,24 +33,25 @@ class StockPickerSheet extends StatelessWidget {
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.7,
-      maxChildSize: 0.95,
+      initialChildSize: AppDimens.pickerSheetInitial,
+      maxChildSize: AppDimens.pickerSheetMax,
       builder: (context, scrollController) => Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+                AppDimens.space16, 0, AppDimens.space16, AppDimens.space8),
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Add to ${watchlist.name}',
+                  child: Text(AppStrings.addTo(watchlist.name),
                       style: theme.textTheme.titleMedium),
                 ),
-                Text('${watchlist.symbols.length}/${stocks.length}',
+                Text(AppStrings.countOf(watchlist.symbols.length, stocks.length),
                     style: theme.textTheme.labelMedium),
               ],
             ),
           ),
-          const Divider(height: 1),
+          const Divider(height: AppDimens.divider),
           Expanded(
             child: ListView.builder(
               controller: scrollController,

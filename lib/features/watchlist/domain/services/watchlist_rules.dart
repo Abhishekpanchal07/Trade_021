@@ -1,10 +1,11 @@
+import '../../../../core/constants/constants.dart';
 import '../../../../core/error/failures.dart';
 import '../entities/watchlist.dart';
 
 /// Business rules for watchlists, as pure functions.
 abstract final class WatchlistRules {
-  static const int maxNameLength = 24;
-  static const int maxWatchlists = 20;
+  static const int maxNameLength = AppConfig.maxWatchlistNameLength;
+  static const int maxWatchlists = AppConfig.maxWatchlists;
 
   /// Returns the normalised name, or throws [ValidationFailure].
   ///
@@ -15,15 +16,14 @@ abstract final class WatchlistRules {
     String? excludingId,
   }) {
     final name = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (name.isEmpty) throw const ValidationFailure('Name cannot be empty');
+    if (name.isEmpty) throw const ValidationFailure(AppStrings.nameEmpty);
     if (name.length > maxNameLength) {
-      throw const ValidationFailure(
-          'Name must be at most $maxNameLength characters');
+      throw ValidationFailure(AppStrings.nameTooLong(maxNameLength));
     }
     final clash = existing.any((w) =>
         w.id != excludingId && w.name.toLowerCase() == name.toLowerCase());
     if (clash) {
-      throw ValidationFailure('A watchlist named "$name" already exists');
+      throw ValidationFailure(AppStrings.nameExists(name));
     }
     return name;
   }
@@ -44,8 +44,7 @@ abstract final class WatchlistRules {
 
   static void ensureCanCreate(List<Watchlist> existing) {
     if (existing.length >= maxWatchlists) {
-      throw const ValidationFailure(
-          'You can have at most $maxWatchlists watchlists');
+      throw ValidationFailure(AppStrings.tooManyWatchlists(maxWatchlists));
     }
   }
 }

@@ -1,12 +1,56 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../domain/entities/order.dart';
+import '../bloc/orders_cubit.dart';
 
 /// Shown after an order fills.
+///
+/// Receives only the order id (via the route) and looks the order up in the
+/// history, so the route is a plain URL that also works for deep links.
 class OrderConfirmationPage extends StatelessWidget {
-  const OrderConfirmationPage({super.key, required this.order});
+  const OrderConfirmationPage({super.key, required this.orderId});
+
+  final String orderId;
+
+  @override
+  Widget build(BuildContext context) {
+    final order = context.select((OrdersCubit c) =>
+        c.state.where((o) => o.id == orderId).firstOrNull);
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text(AppStrings.orderExecuted),
+      ),
+      body: order == null
+          ? const EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: AppStrings.orderNotFound,
+            )
+          : _OrderDetails(order: order),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimens.space16),
+          child: FilledButton(
+            onPressed: () => context.canPop()
+                ? context.pop()
+                : context.go(RoutePaths.watchlist),
+            child: const Text(AppStrings.done),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OrderDetails extends StatelessWidget {
+  const _OrderDetails({required this.order});
 
   final Order order;
 
@@ -17,65 +61,55 @@ class OrderConfirmationPage extends StatelessWidget {
     final sideColor = order.side == OrderSide.buy ? colors.up : colors.down;
     final realized = order.realizedPnl;
 
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text('Order executed'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Icon(Icons.check_circle, size: 64, color: sideColor),
-          const SizedBox(height: 12),
-          Text(
-            '${order.side.label} ${Formatters.quantity(order.quantity)} '
-            '${order.symbol}',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Filled at ${Formatters.rupees(order.price)}',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 24),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                children: [
-                  _Row('Order value', Formatters.rupees(order.value)),
-                  _Row('Price', Formatters.rupees(order.price)),
-                  _Row('Quantity', Formatters.quantity(order.quantity)),
-                  if (realized != null)
-                    _Row('Realised P&L', Formatters.signedRupees(realized),
-                        color: colors.forSign(realized.paise.sign)),
-                  _Row('Balance after', Formatters.rupees(order.balanceAfter)),
-                  _Row('Time', Formatters.dateTime(order.executedAt)),
-                  _Row('Order ID', _shortId(order.id)),
-                ],
-              ),
+    return ListView(
+      padding: const EdgeInsets.all(AppDimens.space24),
+      children: [
+        Icon(Icons.check_circle,
+            size: AppDimens.iconConfirmation, color: sideColor),
+        const SizedBox(height: AppDimens.space12),
+        Text(
+          AppStrings.orderHeadline(
+              order.side.label, Formatters.quantity(order.quantity), order.symbol),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall,
+        ),
+        const SizedBox(height: AppDimens.space4),
+        Text(
+          AppStrings.filledAt(Formatters.rupees(order.price)),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyLarge,
+        ),
+        const SizedBox(height: AppDimens.space24),
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.space16, vertical: AppDimens.space8),
+            child: Column(
+              children: [
+                _Row(AppStrings.orderValue, Formatters.rupees(order.value)),
+                _Row(AppStrings.price, Formatters.rupees(order.price)),
+                _Row(AppStrings.quantity, Formatters.quantity(order.quantity)),
+                if (realized != null)
+                  _Row(AppStrings.realisedPnl, Formatters.signedRupees(realized),
+                      color: colors.forSign(realized.paise.sign)),
+                _Row(AppStrings.balanceAfter,
+                    Formatters.rupees(order.balanceAfter)),
+                _Row(AppStrings.time, Formatters.dateTime(order.executedAt)),
+                _Row(AppStrings.orderId, _shortId(order.id)),
+              ],
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
-          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-String _shortId(String id) =>
-    (id.length > 8 ? id.substring(0, 8) : id).toUpperCase();
+String _shortId(String id) => (id.length > AppDimens.shortIdLength
+        ? id.substring(0, AppDimens.shortIdLength)
+        : id)
+    .toUpperCase();
 
 class _Row extends StatelessWidget {
   const _Row(this.label, this.value, {this.color});
@@ -88,7 +122,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppDimens.space6),
       child: Row(
         children: [
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),

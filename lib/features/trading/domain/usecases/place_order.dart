@@ -1,5 +1,7 @@
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/money/money.dart';
+import '../../../../core/utils/id_generator.dart';
 import '../../../../core/utils/serial_executor.dart';
 import '../../../market/domain/repositories/market_repository.dart';
 import '../../../portfolio/domain/entities/holding.dart';
@@ -34,7 +36,7 @@ class PlaceOrder {
     required this._wallet,
     required this._holdings,
     required this._orders,
-    required this._newId,
+    required this._ids,
     DateTime Function()? clock,
     SerialExecutor? executor,
   })  : _clock = clock ?? DateTime.now,
@@ -44,7 +46,7 @@ class PlaceOrder {
   final WalletRepository _wallet;
   final HoldingsRepository _holdings;
   final OrderRepository _orders;
-  final String Function() _newId;
+  final IdGenerator _ids;
   final DateTime Function() _clock;
   final SerialExecutor _executor;
 
@@ -56,14 +58,14 @@ class PlaceOrder {
     final quantity = request.quantity;
 
     if (_market.stockFor(symbol) == null) {
-      throw NotFoundFailure('Unknown symbol $symbol');
+      throw NotFoundFailure(AppStrings.unknownSymbol(symbol));
     }
     if (quantity <= 0 || quantity > OrderValidator.maxQuantity) {
-      throw const ValidationFailure('Invalid quantity');
+      throw const ValidationFailure(AppStrings.invalidQuantity);
     }
     final quote = _market.latest(symbol);
     if (quote == null || !quote.ltp.isPositive) {
-      throw MarketDataFailure('No live price for $symbol');
+      throw MarketDataFailure(AppStrings.noLivePrice(symbol));
     }
 
     final price = quote.ltp;
@@ -104,7 +106,7 @@ class PlaceOrder {
     }
 
     final order = Order(
-      id: _newId(),
+      id: _ids.next(),
       symbol: symbol,
       side: request.side,
       quantity: quantity,

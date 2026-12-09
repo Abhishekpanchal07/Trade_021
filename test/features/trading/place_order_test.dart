@@ -18,7 +18,6 @@ void main() {
   late OrderRepositoryImpl orders;
   late PlaceOrder placeOrder;
   late Box<dynamic> walletBox, holdingsBox, ordersBox;
-  var ids = 0;
 
   setUp(() async {
     await hive.setUp();
@@ -35,7 +34,7 @@ void main() {
       wallet: wallet,
       holdings: holdings,
       orders: orders,
-      newId: () => 'o${ids++}',
+      ids: FakeIdGenerator('o'),
     );
   });
 

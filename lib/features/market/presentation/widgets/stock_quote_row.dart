@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_dimens.dart';
 import 'live_quote.dart';
 import 'quote_figures.dart';
 
@@ -15,8 +16,6 @@ class StockQuoteRow extends StatelessWidget {
     this.trailing,
   });
 
-  static const double height = 60;
-
   final String symbol;
   final String? name;
   final VoidCallback? onTap;
@@ -29,9 +28,9 @@ class StockQuoteRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: SizedBox(
-        height: height,
+        height: AppDimens.quoteRowHeight,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppDimens.space12),
           child: Row(
             children: [
               ?leading,
@@ -62,7 +61,7 @@ class StockQuoteRow extends StatelessWidget {
                   children: [
                     LtpText(quote: quote),
                     Padding(
-                      padding: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.only(right: AppDimens.space6),
                       child: SignedChangeText.forQuote(quote),
                     ),
                   ],

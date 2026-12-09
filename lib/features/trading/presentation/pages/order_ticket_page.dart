@@ -2,37 +2,32 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/money/money.dart';
-import '../../../../core/navigation/routes.dart';
+import '../../../../core/router/app_navigation.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../market/domain/repositories/market_repository.dart';
 import '../../../market/presentation/widgets/quote_figures.dart';
-import '../../../portfolio/domain/repositories/holdings_repository.dart';
 import '../../domain/entities/order.dart';
-import '../../domain/repositories/wallet_repository.dart';
-import '../../domain/usecases/place_order.dart';
 import '../bloc/order_ticket_cubit.dart';
 
 /// Simulated market order ticket for a single stock.
 class OrderTicketPage extends StatelessWidget {
-  const OrderTicketPage({super.key, required this.args});
+  const OrderTicketPage({
+    super.key,
+    required this.symbol,
+    this.initialSide = OrderSide.buy,
+  });
 
-  final OrderTicketArgs args;
+  final String symbol;
+  final OrderSide initialSide;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => OrderTicketCubit(
-        symbol: args.symbol,
-        initialSide:
-            args.side == OrderSideArg.sell ? OrderSide.sell : OrderSide.buy,
-        market: context.read<MarketRepository>(),
-        wallet: context.read<WalletRepository>(),
-        holdings: context.read<HoldingsRepository>(),
-        placeOrder: context.read<PlaceOrder>(),
-      ),
+      create: (_) => sl<OrderTicketCubit>(param1: symbol, param2: initialSide),
       child: const _OrderTicketView(),
     );
   }
@@ -71,11 +66,11 @@ class _OrderTicketViewState extends State<_OrderTicketView> {
 
     if (!known) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Order')),
+        appBar: AppBar(title: const Text(AppStrings.orderTitle)),
         body: EmptyState(
           icon: Icons.error_outline,
-          title: 'Unknown stock "$symbol"',
-          message: 'This instrument is not available for trading.',
+          title: AppStrings.unknownStockTitle(symbol),
+          message: AppStrings.instrumentUnavailable,
         ),
       );
     }
@@ -83,30 +78,26 @@ class _OrderTicketViewState extends State<_OrderTicketView> {
     return BlocListener<OrderTicketCubit, OrderTicketState>(
       listenWhen: (a, b) => a.status != b.status,
       listener: (context, state) {
-        if (state.status == TicketStatus.success && state.placedOrder != null) {
-          Navigator.of(context).pushReplacementNamed(
-            Routes.orderConfirmation,
-            arguments: state.placedOrder,
-          );
+        final order = state.placedOrder;
+        if (state.status == TicketStatus.success && order != null) {
+          context.showOrderConfirmation(order.id);
         }
       },
       child: Scaffold(
         appBar: AppBar(title: Text(symbol)),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppDimens.space16),
           children: [
             const _QuoteHeader(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimens.space16),
             const _SideSelector(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimens.space16),
             _QuantityField(controller: _quantity, onSet: _setQuantity),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimens.space16),
             const _OrderSummary(),
-            const SizedBox(height: 8),
-            Text(
-              'Market order · fills at the live price at the moment you submit.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            const SizedBox(height: AppDimens.space8),
+            Text(AppStrings.marketOrderNote,
+                style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
         bottomNavigationBar: const _SubmitBar(),
@@ -126,7 +117,7 @@ class _QuoteHeader extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppDimens.space16),
         child: Row(
           children: [
             Expanded(
@@ -139,7 +130,7 @@ class _QuoteHeader extends StatelessWidget {
               children: [
                 LtpText(quote: quote, style: theme.textTheme.headlineSmall),
                 Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.only(right: AppDimens.space6),
                   child: SignedChangeText.forQuote(quote,
                       style: theme.textTheme.bodyMedium),
                 ),
@@ -159,18 +150,17 @@ class _SideSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final side = context.select((OrderTicketCubit c) => c.state.side);
     final colors = MarketColors.of(context);
+    final sideColor = side == OrderSide.buy ? colors.up : colors.down;
     return SegmentedButton<OrderSide>(
       segments: const [
-        ButtonSegment(value: OrderSide.buy, label: Text('BUY')),
-        ButtonSegment(value: OrderSide.sell, label: Text('SELL')),
+        ButtonSegment(value: OrderSide.buy, label: Text(AppStrings.buy)),
+        ButtonSegment(value: OrderSide.sell, label: Text(AppStrings.sell)),
       ],
       selected: {side},
       showSelectedIcon: false,
       style: SegmentedButton.styleFrom(
-        selectedBackgroundColor:
-            (side == OrderSide.buy ? colors.up : colors.down).withAlpha(40),
-        selectedForegroundColor:
-            side == OrderSide.buy ? colors.up : colors.down,
+        selectedBackgroundColor: sideColor.withAlpha(AppColors.sideTintAlpha),
+        selectedForegroundColor: sideColor,
       ),
       onSelectionChanged: (s) =>
           context.read<OrderTicketCubit>().sideChanged(s.first),
@@ -201,15 +191,17 @@ class _QuantityField extends StatelessWidget {
       keyboardType: TextInputType.number,
       // Deliberately permissive: we accept '-', '.' etc. so we can explain
       // *why* the input is invalid instead of silently swallowing keys.
-      inputFormatters: [LengthLimitingTextInputFormatter(12)],
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(AppDimens.quantityInputMaxLength),
+      ],
       style: numericStyle(context),
       decoration: InputDecoration(
-        labelText: 'Quantity (shares)',
+        labelText: AppStrings.quantityLabel,
         errorText: error,
-        errorMaxLines: 2,
-        helperText: 'Max ${Formatters.quantity(max)}',
+        errorMaxLines: AppDimens.errorMaxLines,
+        helperText: AppStrings.maxQuantityHelper(Formatters.quantity(max)),
         prefixIcon: IconButton(
-          tooltip: 'Decrease',
+          tooltip: AppStrings.decrease,
           icon: const Icon(Icons.remove),
           onPressed: enabled && quantity > 1 ? () => onSet(quantity - 1) : null,
         ),
@@ -217,13 +209,13 @@ class _QuantityField extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Increase',
+              tooltip: AppStrings.increase,
               icon: const Icon(Icons.add),
               onPressed: enabled ? () => onSet(quantity + 1) : null,
             ),
             TextButton(
               onPressed: enabled && max > 0 ? () => onSet(max) : null,
-              child: const Text('MAX'),
+              child: const Text(AppStrings.max),
             ),
           ],
         ),
@@ -241,25 +233,24 @@ class _OrderSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<OrderTicketCubit>().state;
     final isBuy = state.side == OrderSide.buy;
-    String money(Money? m) => m == null ? '—' : Formatters.rupees(m);
+    String money(Money? m) =>
+        m == null ? AppStrings.placeholder : Formatters.rupees(m);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.space16, vertical: AppDimens.space8),
         child: Column(
           children: [
-            _SummaryRow('Market price (LTP)', money(state.ltp)),
-            _SummaryRow(
-              'Order value',
-              money(state.orderValue),
-              emphasize: true,
-            ),
+            _SummaryRow(AppStrings.marketPriceLtp, money(state.ltp)),
+            _SummaryRow(AppStrings.orderValue, money(state.orderValue),
+                emphasize: true),
             const Divider(),
-            _SummaryRow('Available balance', money(state.balance)),
-            _SummaryRow('Shares held',
-                Formatters.quantity(state.heldQuantity)),
+            _SummaryRow(AppStrings.availableBalance, money(state.balance)),
             _SummaryRow(
-              isBuy ? 'Balance after buy' : 'Balance after sell',
+                AppStrings.sharesHeld, Formatters.quantity(state.heldQuantity)),
+            _SummaryRow(
+              isBuy ? AppStrings.balanceAfterBuy : AppStrings.balanceAfterSell,
               money(state.projectedBalance),
             ),
           ],
@@ -283,7 +274,7 @@ class _SummaryRow extends StatelessWidget {
         ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)
         : theme.textTheme.bodyMedium;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppDimens.space6),
       child: Row(
         children: [
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
@@ -312,17 +303,18 @@ class _SubmitBar extends StatelessWidget {
     final color = side == OrderSide.buy ? colors.up : colors.down;
     final label = qty == null
         ? side.label
-        : '${side.label} ${Formatters.quantity(qty)} @ MARKET';
+        : AppStrings.submitLabel(side.label, Formatters.quantity(qty));
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        padding: const EdgeInsets.fromLTRB(AppDimens.space16, AppDimens.space8,
+            AppDimens.space16, AppDimens.space12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (error != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: AppDimens.space8),
                 child: Text(
                   error,
                   textAlign: TextAlign.center,
@@ -331,7 +323,7 @@ class _SubmitBar extends StatelessWidget {
               ),
             SizedBox(
               width: double.infinity,
-              height: 48,
+              height: AppDimens.primaryButtonHeight,
               child: FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: color),
                 onPressed: canSubmit
@@ -339,8 +331,9 @@ class _SubmitBar extends StatelessWidget {
                     : null,
                 child: submitting
                     ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        dimension: AppDimens.iconProgress,
+                        child: CircularProgressIndicator(
+                            strokeWidth: AppDimens.progressStroke),
                       )
                     : Text(label),
               ),

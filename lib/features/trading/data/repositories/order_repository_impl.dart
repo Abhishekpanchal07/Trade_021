@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/value_store.dart';
 import '../../domain/entities/order.dart';
@@ -18,7 +19,7 @@ class OrderRepositoryImpl implements OrderRepository {
     for (final key in box.keys) {
       final order = OrderModel.fromMap(box.get(key));
       if (order == null) {
-        debugPrint('Skipping malformed order record "$key"');
+        debugPrint(AppStrings.skippedRecord('order', key));
         continue;
       }
       orders.add(order);
@@ -38,7 +39,8 @@ class OrderRepositoryImpl implements OrderRepository {
     try {
       await _box.put(order.id, OrderModel.toMap(order));
     } catch (e) {
-      throw StorageFailure('Could not save order: $e');
+      throw StorageFailure(
+          AppStrings.storageError(AppStrings.actionSaveOrder, e));
     }
     _store.value = List.unmodifiable([order, ..._store.value]);
   }

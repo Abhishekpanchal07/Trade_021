@@ -9,7 +9,7 @@ flutter pub get && flutter run
 You don't need any codegen, backend or other setup. Hive stores plain maps, so there is no `build_runner` step.
 
 ```bash
-flutter test      # 47 unit, bloc and widget tests
+flutter test      # 50 unit, bloc and widget tests
 flutter analyze   # clean
 ```
 
@@ -19,6 +19,8 @@ flutter analyze   # clean
 | ---------------- | --------------------------------------------------- |
 | State management | `flutter_bloc` (Blocs for event flows, Cubits for simple state) |
 | Local storage    | `hive_ce` (no generated adapters)                   |
+| Navigation       | `go_router` (URL-based routes, shell route for tabs) |
+| DI               | `get_it` service locator                            |
 | Architecture     | Clean Architecture, feature-first                   |
 | Money            | Custom `Money` value type backed by integer paise   |
 
@@ -27,11 +29,17 @@ flutter analyze   # clean
 ```
 lib/
 ├── main.dart
-├── app/                     # composition root, routes, tab shell, lifecycle
+├── app/
+│   ├── di/injection.dart    # composition root: all get_it registrations
+│   ├── router/app_router.dart # go_router config
+│   ├── app.dart             # MaterialApp.router + app-wide BlocProviders
+│   └── home_shell.dart      # bottom navigation around the current tab
 ├── core/
+│   ├── constants/           # strings, colors, dimens, durations, config, storage keys, route paths
+│   ├── di/                  # `sl` (GetIt.instance), resolved only at the edges
 │   ├── error/               # Failure hierarchy (domain-level, user-presentable)
 │   ├── money/               # Money: exact integer-paise arithmetic
-│   ├── navigation/          # route names + typed args (features never import each other's pages)
+│   ├── router/              # typed navigation extensions (features never import each other's pages)
 │   ├── storage/             # Hive box ownership
 │   ├── theme/               # gain/loss colours as a ThemeExtension, tabular figures
 │   ├── utils/               # formatters, SerialExecutor, ValueStore
@@ -46,7 +54,36 @@ lib/
         └── presentation/    # bloc/, pages/, widgets/
 ```
 
-Dependencies always point inward: presentation → domain ← data. Only `app/injection.dart` knows the concrete implementations.
+Dependencies always point inward: presentation → domain ← data. Only `app/di/injection.dart` knows the concrete implementations.
+
+### Constants
+Nothing user-facing or tunable is hard-coded in widgets or domain code. Everything lives in `lib/core/constants/`:
+
+| File | Contents |
+| --- | --- |
+| `app_strings.dart` | Every user-facing string, including validation and error messages (parameterised ones are functions) |
+| `app_colors.dart` | Raw colour values (read through the `MarketColors` theme extension) |
+| `app_dimens.dart` | Spacing scale, radii, icon and component sizes |
+| `app_durations.dart` | Flash duration, market batch window, feed timer interval |
+| `app_config.dart` | Initial balance, order limits, tick rates, feed volatility and circuit band, watchlist limits |
+| `storage_keys.dart` | Hive box names and record keys |
+| `route_paths.dart` | go_router paths, parameters and location builders |
+
+Import the barrel file: `import '.../core/constants/constants.dart';`
+
+### Dependency injection (get_it)
+* `initDependencies()` opens Hive and registers the data layer (repositories, feed, `IdGenerator`).
+* `registerDomainAndPresentation()` registers use cases and blocs. These depend only on repository interfaces, so tests register fakes for the data layer and reuse the real wiring.
+* Repositories and use cases are lazy singletons. App-wide blocs are factories, created once by the root `BlocProvider`s, which also close them. `OrderTicketCubit` is a `registerFactoryParam` keyed by symbol and side.
+
+### Navigation (go_router)
+| Path | Screen |
+| --- | --- |
+| `/watchlist`, `/markets`, `/holdings`, `/orders` | Tabs inside a `ShellRoute` (only the visible tab is mounted) |
+| `/trade/:symbol?side=buy\|sell` | Buy/Sell ticket (full screen) |
+| `/orders/:orderId/confirmation` | Order confirmation, looked up by id, so it also works as a deep link |
+
+Unknown paths show an error page; an unknown symbol or order id shows an inline empty state.
 
 ## Key design decisions
 
@@ -59,7 +96,7 @@ Dependencies always point inward: presentation → domain ← data. Only `app/in
 
 ### Mock feed and realtime behaviour
 * **`MockMarketFeed`** is a random walk in whole exchange ticks (₹0.05), with mild mean reversion and a ±20% circuit band. One timer wakes about every 16 ms and emits however many ticks are owed for the elapsed time. The fractional remainder carries over, so the rate stays accurate even when timers fire late. Each tick goes to a random stock, so arrivals are naturally bursty.
-* **Configurable tick rate**: Markets tab → ⚙ (tune icon). Choose 1, 2, 5, 10, 20 or 50 ticks/sec per stock; 50 means about 500 ticks/sec overall. The choice is persisted. The default is `TickRate.defaultPerStock` (2).
+* **Configurable tick rate**: Markets tab → ⚙ (tune icon). Choose 1, 2, 5, 10, 20 or 50 ticks/sec per stock; 50 means about 500 ticks/sec overall. The choice is persisted. The default and options are `AppConfig.defaultTicksPerSecondPerStock` (2) and `AppConfig.supportedTickRates`.
 * **`MarketRepository` is the single source of prices.** It updates its snapshot synchronously on every tick, so order execution always sees the true latest price. It then flushes the changed quotes as **one batch every 50 ms**. However fast the feed runs, the UI does at most about 20 updates/sec, and each one only touches symbols that changed.
 * **Selective rebuilds**: price cells use `LiveQuote`, a `BlocSelector` keyed by **symbol**, so a RELIANCE tick rebuilds only RELIANCE cells. A test asserts this.
 * `PriceFlash` compares against the price the cell last *displayed*, flashes green or red, and sits in a `RepaintBoundary`.
@@ -88,7 +125,7 @@ Dependencies always point inward: presentation → domain ← data. Only `app/in
 ### Error handling
 * Corrupt or foreign Hive records are skipped, not fatal. Watchlist symbols that are no longer tradable are dropped on load.
 * Expected failures (`ValidationFailure`, `InsufficientFundsFailure`, …) are typed and shown inline or in a snackbar. Storage failures surface as messages.
-* Unknown route arguments or an unknown symbol show an error page, not a crash.
+* Unknown routes, symbols or order ids show an error page or empty state, not a crash.
 
 ## Assumptions
 * Market orders only, always filled in full at the LTP. No fees or slippage.

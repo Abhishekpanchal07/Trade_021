@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/money/money.dart';
 import '../../../market/domain/entities/quote.dart';
@@ -90,7 +91,7 @@ class OrderTicketCubit extends Cubit<OrderTicketState> {
       if (isClosed) return;
       emit(state.copyWith(
           status: TicketStatus.editing,
-          submitError: 'Order could not be placed. Please try again.'));
+          submitError: AppStrings.orderFailedGeneric));
     }
   }
 

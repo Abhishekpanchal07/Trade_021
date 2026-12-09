@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../domain/entities/holding.dart';
 import '../../domain/services/portfolio_calculator.dart';
@@ -28,22 +29,21 @@ class HoldingsPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => HoldingsSortCubit(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Holdings')),
+        appBar: AppBar(title: const Text(AppStrings.holdingsTitle)),
         body: BlocBuilder<HoldingsCubit, Map<String, Holding>>(
           builder: (context, holdings) {
             if (holdings.isEmpty) {
               return const EmptyState(
                 icon: Icons.pie_chart_outline,
-                title: 'No holdings yet',
-                message: 'Buy a stock from the Watchlist or Markets tab and '
-                    'it will show up here with live P&L.',
+                title: AppStrings.noHoldings,
+                message: AppStrings.noHoldingsMessage,
               );
             }
             return Column(
               children: [
                 PortfolioSummaryCard(holdings: holdings),
                 const SortBar(),
-                const Divider(height: 1),
+                const Divider(height: AppDimens.divider),
                 Expanded(child: _HoldingsList(holdings: holdings)),
               ],
             );
@@ -72,7 +72,7 @@ class _HoldingsList extends StatelessWidget {
 
     return ListView.separated(
       itemCount: order.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: AppDimens.divider),
       itemBuilder: (context, i) {
         final holding = holdings[order[i]]!;
         // Keyed by symbol so a row's state (flash animation) follows its

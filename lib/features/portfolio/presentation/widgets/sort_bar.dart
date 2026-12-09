@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../domain/services/portfolio_calculator.dart';
 import '../bloc/holdings_sort_cubit.dart';
 
@@ -9,25 +10,26 @@ class SortBar extends StatelessWidget {
   const SortBar({super.key});
 
   static const _labels = {
-    HoldingsSortField.pnl: 'P&L',
-    HoldingsSortField.currentValue: 'Value',
-    HoldingsSortField.symbol: 'Symbol',
+    HoldingsSortField.pnl: AppStrings.sortPnl,
+    HoldingsSortField.currentValue: AppStrings.sortValue,
+    HoldingsSortField.symbol: AppStrings.sortSymbol,
   };
 
   @override
   Widget build(BuildContext context) {
     final sort = context.watch<HoldingsSortCubit>().state;
     return SizedBox(
-      height: 44,
+      height: AppDimens.sortBarHeight,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.space12, vertical: AppDimens.space6),
         children: [
           Center(
-            child: Text('Sort',
+            child: Text(AppStrings.sort,
                 style: Theme.of(context).textTheme.labelMedium),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppDimens.space8),
           for (final entry in _labels.entries) ...[
             FilterChip(
               label: Text(entry.value),
@@ -35,14 +37,14 @@ class SortBar extends StatelessWidget {
               avatar: sort.field == entry.key
                   ? Icon(sort.descending
                       ? Icons.arrow_downward
-                      : Icons.arrow_upward, size: 16)
+                      : Icons.arrow_upward, size: AppDimens.iconSmall)
                   : null,
               selected: sort.field == entry.key,
               onSelected: (_) =>
                   context.read<HoldingsSortCubit>().select(entry.key),
               visualDensity: VisualDensity.compact,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppDimens.space8),
           ],
         ],
       ),

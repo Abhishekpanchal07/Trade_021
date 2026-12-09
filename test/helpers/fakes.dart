@@ -3,10 +3,22 @@ import 'dart:io';
 
 import 'package:hive_ce/hive_ce.dart';
 import 'package:trade_021/core/money/money.dart';
+import 'package:trade_021/core/utils/id_generator.dart';
 import 'package:trade_021/features/market/data/datasources/stock_catalog.dart';
 import 'package:trade_021/features/market/domain/entities/quote.dart';
 import 'package:trade_021/features/market/domain/entities/stock.dart';
 import 'package:trade_021/features/market/domain/repositories/market_repository.dart';
+
+/// Sequential, predictable ids: `prefix-0`, `prefix-1`, ...
+class FakeIdGenerator implements IdGenerator {
+  FakeIdGenerator([this.prefix = 'id']);
+
+  final String prefix;
+  var _next = 0;
+
+  @override
+  String next() => '$prefix-${_next++}';
+}
 
 /// Market repository whose prices are set by the test.
 class FakeMarketRepository implements MarketRepository {

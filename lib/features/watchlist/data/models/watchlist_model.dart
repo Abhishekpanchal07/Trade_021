@@ -3,11 +3,17 @@ import '../../domain/entities/watchlist.dart';
 
 /// Hive (de)serialisation for [Watchlist].
 abstract final class WatchlistModel {
+  // Record field names (the persisted schema).
+  static const _id = 'id';
+  static const _name = 'name';
+  static const _symbols = 'symbols';
+  static const _createdAtMs = 'createdAtMs';
+
   static Map<String, Object> toMap(Watchlist w) => {
-        'id': w.id,
-        'name': w.name,
-        'symbols': w.symbols,
-        'createdAtMs': w.createdAt.millisecondsSinceEpoch,
+        _id: w.id,
+        _name: w.name,
+        _symbols: w.symbols,
+        _createdAtMs: w.createdAt.millisecondsSinceEpoch,
       };
 
   /// Returns `null` for malformed records. Symbols not in [knownSymbols]
@@ -15,10 +21,10 @@ abstract final class WatchlistModel {
   static Watchlist? fromMap(Object? raw, Set<String> knownSymbols) {
     final m = asStringMap(raw);
     if (m == null) return null;
-    final id = m['id'];
-    final name = m['name'];
-    final symbols = m['symbols'];
-    final created = m['createdAtMs'];
+    final id = m[_id];
+    final name = m[_name];
+    final symbols = m[_symbols];
+    final created = m[_createdAtMs];
     if (id is! String || name is! String || symbols is! List || created is! int) {
       return null;
     }

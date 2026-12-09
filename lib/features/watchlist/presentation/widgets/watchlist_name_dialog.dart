@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../domain/entities/watchlist.dart';
 import '../../domain/services/watchlist_rules.dart';
 
@@ -79,7 +80,7 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
         maxLength: WatchlistRules.maxNameLength,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
-          labelText: 'Name',
+          labelText: AppStrings.watchlistNameLabel,
           errorText: _touched ? _error : null,
         ),
         onChanged: (_) => setState(() {
@@ -91,9 +92,10 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text(AppStrings.cancel),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Save')),
+        FilledButton(
+            onPressed: _submit, child: const Text(AppStrings.save)),
       ],
     );
   }

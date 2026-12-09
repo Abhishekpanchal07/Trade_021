@@ -1,3 +1,4 @@
+import '../../../../core/constants/constants.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/utils/formatters.dart';
@@ -6,9 +7,7 @@ import '../entities/order.dart';
 /// Business rules for an order, shared by the ticket (live inline feedback)
 /// and the place-order use case (authoritative check at execution time).
 abstract final class OrderValidator {
-  /// Upper bound per order; also keeps `quantity × price` far from integer
-  /// overflow on every platform (including web's 53-bit ints).
-  static const int maxQuantity = 100000;
+  static const int maxQuantity = AppConfig.maxOrderQuantity;
 
   /// Parses raw user input into a share count.
   ///
@@ -19,33 +18,36 @@ abstract final class OrderValidator {
     final text = input.trim();
     ValidationFailure fail(String m) => ValidationFailure(m);
 
-    if (text.isEmpty) return (quantity: null, failure: fail('Enter a quantity'));
+    if (text.isEmpty) {
+      return (quantity: null, failure: fail(AppStrings.enterQuantity));
+    }
     if (RegExp(r'^-').hasMatch(text)) {
-      return (quantity: null, failure: fail('Quantity must be greater than 0'));
+      return (quantity: null, failure: fail(AppStrings.quantityPositive));
     }
     if (RegExp(r'^\d*[.,]\d*$').hasMatch(text)) {
       return (
         quantity: null,
-        failure: fail('Quantity must be a whole number of shares'),
+        failure: fail(AppStrings.quantityWhole),
       );
     }
     if (!RegExp(r'^\d+$').hasMatch(text)) {
-      return (quantity: null, failure: fail('Enter a valid number'));
+      return (quantity: null, failure: fail(AppStrings.quantityInvalid));
     }
     // Guard before int.parse so absurdly long input can't overflow.
-    if (text.replaceFirst(RegExp(r'^0+'), '').length > 9) {
+    if (text.replaceFirst(RegExp(r'^0+'), '').length >
+        AppConfig.maxQuantityDigits) {
       return (quantity: null, failure: fail(_maxMessage));
     }
     final qty = int.parse(text);
     if (qty == 0) {
-      return (quantity: null, failure: fail('Quantity must be greater than 0'));
+      return (quantity: null, failure: fail(AppStrings.quantityPositive));
     }
     if (qty > maxQuantity) return (quantity: null, failure: fail(_maxMessage));
     return (quantity: qty, failure: null);
   }
 
   static String get _maxMessage =>
-      'Maximum ${Formatters.quantity(maxQuantity)} shares per order';
+      AppStrings.quantityMax(Formatters.quantity(maxQuantity));
 
   /// Checks funds (buy) or held quantity (sell) for a valid [quantity].
   static Failure? checkCapacity({
@@ -61,18 +63,18 @@ abstract final class OrderValidator {
         final value = ltp.times(quantity);
         if (value > balance) {
           return InsufficientFundsFailure(
-            'Order value ${Formatters.rupees(value)} exceeds available '
-            'balance ${Formatters.rupees(balance)}',
+            AppStrings.insufficientFunds(
+                Formatters.rupees(value), Formatters.rupees(balance)),
           );
         }
       case OrderSide.sell:
         if (heldQuantity == 0) {
-          return InsufficientHoldingsFailure('You don\'t hold any $symbol');
+          return InsufficientHoldingsFailure(AppStrings.noHolding(symbol));
         }
         if (quantity > heldQuantity) {
           return InsufficientHoldingsFailure(
-            'You hold only ${Formatters.quantity(heldQuantity)} '
-            'share${heldQuantity == 1 ? '' : 's'} of $symbol',
+            AppStrings.holdOnly(
+                Formatters.quantity(heldQuantity), heldQuantity, symbol),
           );
         }
     }

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../market/presentation/bloc/market_bloc.dart';
@@ -29,14 +30,15 @@ class PortfolioSummaryCard extends StatelessWidget {
 
     return RepaintBoundary(
       child: Card(
-        margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        margin: const EdgeInsets.fromLTRB(AppDimens.space12, AppDimens.space8,
+            AppDimens.space12, AppDimens.space4),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppDimens.space16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Total P&L', style: label),
-              const SizedBox(height: 2),
+              Text(AppStrings.totalPnl, style: label),
+              const SizedBox(height: AppDimens.space2),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
@@ -47,7 +49,7 @@ class PortfolioSummaryCard extends StatelessWidget {
                             base: theme.textTheme.headlineSmall)
                         .copyWith(color: pnlColor, fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppDimens.space8),
                   Text(
                     Formatters.signedPercent(summary.pnlBasisPoints),
                     style: numericStyle(context,
@@ -56,14 +58,14 @@ class PortfolioSummaryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppDimens.space12),
               Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Invested', style: label),
+                        Text(AppStrings.invested, style: label),
                         Text(Formatters.rupees(summary.invested), style: value),
                       ],
                     ),
@@ -72,7 +74,7 @@ class PortfolioSummaryCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text('Current value', style: label),
+                        Text(AppStrings.currentValue, style: label),
                         Text(Formatters.rupees(summary.currentValue),
                             style: value),
                       ],

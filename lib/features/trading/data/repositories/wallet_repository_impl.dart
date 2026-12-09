@@ -1,5 +1,6 @@
 import 'package:hive_ce/hive_ce.dart';
 
+import '../../../../core/constants/constants.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/utils/value_store.dart';
@@ -10,15 +11,14 @@ class WalletRepositoryImpl implements WalletRepository {
   WalletRepositoryImpl(this._box, {Money initialBalance = defaultBalance})
       : _store = ValueStore(_read(_box) ?? initialBalance);
 
-  /// Starting cash for a fresh install: ₹10,00,000.
-  static const Money defaultBalance = Money.rupees(1000000);
-  static const _key = 'balance_paise';
+  static const Money defaultBalance =
+      Money.rupees(AppConfig.initialBalanceRupees);
 
   final Box<dynamic> _box;
   final ValueStore<Money> _store;
 
   static Money? _read(Box<dynamic> box) {
-    final raw = box.get(_key);
+    final raw = box.get(StorageKeys.balancePaise);
     return raw is int && raw >= 0 ? Money.paise(raw) : null;
   }
 
@@ -31,12 +31,13 @@ class WalletRepositoryImpl implements WalletRepository {
   @override
   Future<void> setBalance(Money balance) async {
     if (balance.isNegative) {
-      throw const ValidationFailure('Balance cannot be negative');
+      throw const ValidationFailure(AppStrings.balanceNegative);
     }
     try {
-      await _box.put(_key, balance.paise);
+      await _box.put(StorageKeys.balancePaise, balance.paise);
     } catch (e) {
-      throw StorageFailure('Could not save balance: $e');
+      throw StorageFailure(
+          AppStrings.storageError(AppStrings.actionSaveBalance, e));
     }
     _store.value = balance;
   }

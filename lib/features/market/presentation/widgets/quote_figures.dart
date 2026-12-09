@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/money/money.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
@@ -19,7 +20,9 @@ class LtpText extends StatelessWidget {
     return PriceFlash(
       quote: quote,
       child: Text(
-        quote == null ? '—' : Formatters.rupees(quote!.ltp),
+        quote == null
+            ? AppStrings.placeholder
+            : Formatters.rupees(quote!.ltp),
         style: numericStyle(context, base: base)
             .copyWith(fontWeight: FontWeight.w600),
       ),
@@ -54,7 +57,7 @@ class SignedChangeText extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = style ?? Theme.of(context).textTheme.bodySmall;
     if (change == null || basisPoints == null) {
-      return Text('—', style: base);
+      return Text(AppStrings.placeholder, style: base);
     }
     final colors = MarketColors.of(context);
     return Text(

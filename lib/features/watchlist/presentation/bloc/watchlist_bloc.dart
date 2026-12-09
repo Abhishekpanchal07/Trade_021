@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/id_generator.dart';
 import '../../domain/entities/watchlist.dart';
 import '../../domain/repositories/watchlist_repository.dart';
 import '../../domain/services/watchlist_rules.dart';
@@ -18,7 +20,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   WatchlistBloc({
     required this._repository,
     required this._knownSymbols,
-    required this._newId,
+    required this._ids,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const WatchlistState()) {
@@ -34,7 +36,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
 
   final WatchlistRepository _repository;
   final Set<String> _knownSymbols;
-  final String Function() _newId;
+  final IdGenerator _ids;
   final DateTime Function() _clock;
 
   Future<void> _onStarted(
@@ -53,7 +55,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     } catch (e) {
       emit(state
           .copyWith(status: WatchlistStatus.failure)
-          .withMessage('Could not load watchlists'));
+          .withMessage(AppStrings.loadWatchlistsFailed));
     }
   }
 
@@ -63,7 +65,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
       WatchlistRules.ensureCanCreate(state.watchlists);
       final name = WatchlistRules.validateName(event.name, state.watchlists);
       final created = Watchlist(
-          id: _newId(), name: name, symbols: const [], createdAt: _clock());
+          id: _ids.next(), name: name, symbols: const [], createdAt: _clock());
       emit(state.copyWith(
         watchlists: [...state.watchlists, created],
         selectedId: created.id,
@@ -122,7 +124,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
       WatchlistSymbolAdded event, Emitter<WatchlistState> emit) async {
     await _run(emit, () async {
       if (!_knownSymbols.contains(event.symbol)) {
-        throw NotFoundFailure('Unknown stock ${event.symbol}');
+        throw NotFoundFailure(AppStrings.unknownStock(event.symbol));
       }
       final current = _require(event.watchlistId);
       if (current.contains(event.symbol)) return;
@@ -149,7 +151,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   }
 
   Watchlist _require(String id) =>
-      state.byId(id) ?? (throw const NotFoundFailure('Watchlist not found'));
+      state.byId(id) ?? (throw const NotFoundFailure(AppStrings.watchlistNotFound));
 
   /// Emits [updated] in place of the watchlist with the same id, then saves.
   Future<void> _replace(Emitter<WatchlistState> emit, Watchlist updated) async {

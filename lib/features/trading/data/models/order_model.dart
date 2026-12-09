@@ -4,30 +4,40 @@ import '../../domain/entities/order.dart';
 
 /// Hive (de)serialisation for [Order].
 abstract final class OrderModel {
+  // Record field names (the persisted schema).
+  static const _id = 'id';
+  static const _symbol = 'symbol';
+  static const _side = 'side';
+  static const _quantity = 'quantity';
+  static const _pricePaise = 'pricePaise';
+  static const _executedAtMs = 'executedAtMs';
+  static const _balanceAfterPaise = 'balanceAfterPaise';
+  static const _realizedPnlPaise = 'realizedPnlPaise';
+
   static Map<String, Object?> toMap(Order o) => {
-        'id': o.id,
-        'symbol': o.symbol,
-        'side': o.side.name,
-        'quantity': o.quantity,
-        'pricePaise': o.price.paise,
-        'executedAtMs': o.executedAt.millisecondsSinceEpoch,
-        'balanceAfterPaise': o.balanceAfter.paise,
-        'realizedPnlPaise': o.realizedPnl?.paise,
+        _id: o.id,
+        _symbol: o.symbol,
+        _side: o.side.name,
+        _quantity: o.quantity,
+        _pricePaise: o.price.paise,
+        _executedAtMs: o.executedAt.millisecondsSinceEpoch,
+        _balanceAfterPaise: o.balanceAfter.paise,
+        _realizedPnlPaise: o.realizedPnl?.paise,
       };
 
   /// Returns `null` for malformed records.
   static Order? fromMap(Object? raw) {
     final m = asStringMap(raw);
     if (m == null) return null;
-    final side = OrderSide.values.asNameMap()[m['side']];
+    final side = OrderSide.values.asNameMap()[m[_side]];
     final (id, symbol, qty, price, at, balance, realized) = (
-      m['id'],
-      m['symbol'],
-      m['quantity'],
-      m['pricePaise'],
-      m['executedAtMs'],
-      m['balanceAfterPaise'],
-      m['realizedPnlPaise'],
+      m[_id],
+      m[_symbol],
+      m[_quantity],
+      m[_pricePaise],
+      m[_executedAtMs],
+      m[_balanceAfterPaise],
+      m[_realizedPnlPaise],
     );
     if (id is! String ||
         symbol is! String ||

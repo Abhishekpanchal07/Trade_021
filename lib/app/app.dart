@@ -1,57 +1,59 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/constants.dart';
+import '../core/di/service_locator.dart';
 import '../core/theme/app_theme.dart';
 import '../features/market/presentation/bloc/market_bloc.dart';
 import '../features/portfolio/presentation/bloc/holdings_cubit.dart';
 import '../features/trading/presentation/bloc/orders_cubit.dart';
 import '../features/trading/presentation/bloc/wallet_cubit.dart';
 import '../features/watchlist/presentation/bloc/watchlist_bloc.dart';
-import 'home_shell.dart';
-import 'injection.dart';
-import 'router.dart';
+import 'router/app_router.dart';
 
-class TradeApp extends StatelessWidget {
-  const TradeApp({super.key, required this.deps});
+class TradeApp extends StatefulWidget {
+  const TradeApp({super.key, this.initialLocation = RoutePaths.watchlist});
 
-  final AppDependencies deps;
+  final String initialLocation;
+
+  @override
+  State<TradeApp> createState() => _TradeAppState();
+}
+
+class _TradeAppState extends State<TradeApp> {
+  late final GoRouter _router =
+      AppRouter.create(initialLocation: widget.initialLocation);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MultiRepositoryProvider(
+    // App-wide blocs, resolved from get_it and owned (closed) by the tree.
+    return MultiBlocProvider(
       providers: [
-        RepositoryProvider.value(value: deps.market),
-        RepositoryProvider.value(value: deps.wallet),
-        RepositoryProvider.value(value: deps.holdings),
-        RepositoryProvider.value(value: deps.orders),
-        RepositoryProvider.value(value: deps.placeOrder),
+        BlocProvider(
+          lazy: false,
+          create: (_) => sl<MarketBloc>()..add(const MarketStarted()),
+        ),
+        BlocProvider(
+          create: (_) => sl<WatchlistBloc>()..add(const WatchlistStarted()),
+        ),
+        BlocProvider(create: (_) => sl<HoldingsCubit>()),
+        BlocProvider(create: (_) => sl<WalletCubit>()),
+        BlocProvider(create: (_) => sl<OrdersCubit>()),
       ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            lazy: false,
-            create: (_) => MarketBloc(deps.market)..add(const MarketStarted()),
-          ),
-          BlocProvider(
-            create: (_) => WatchlistBloc(
-              repository: deps.watchlists,
-              knownSymbols: deps.knownSymbols,
-              newId: deps.newId,
-            )..add(const WatchlistStarted()),
-          ),
-          BlocProvider(create: (_) => HoldingsCubit(deps.holdings)),
-          BlocProvider(create: (_) => WalletCubit(deps.wallet)),
-          BlocProvider(create: (_) => OrdersCubit(deps.orders)),
-        ],
-        child: _FeedLifecycle(
-          child: MaterialApp(
-            title: 'Trade 021',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            home: const HomeShell(),
-            onGenerateRoute: AppRouter.onGenerateRoute,
-          ),
+      child: _FeedLifecycle(
+        child: MaterialApp.router(
+          title: AppStrings.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          routerConfig: _router,
         ),
       ),
     );

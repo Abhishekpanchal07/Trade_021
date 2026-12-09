@@ -1,5 +1,7 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import '../constants/storage_keys.dart';
+
 /// Opens and owns every Hive box the app uses.
 ///
 /// Values are stored as plain maps/primitives (no generated TypeAdapters) so
@@ -9,26 +11,26 @@ class HiveStorage {
   HiveStorage._(this.watchlists, this.wallet, this.holdings, this.orders,
       this.settings);
 
-  static const _watchlistsBox = 'watchlists_v1';
-  static const _walletBox = 'wallet_v1';
-  static const _holdingsBox = 'holdings_v1';
-  static const _ordersBox = 'orders_v1';
-  static const _settingsBox = 'settings_v1';
-
   final Box<dynamic> watchlists;
   final Box<dynamic> wallet;
   final Box<dynamic> holdings;
   final Box<dynamic> orders;
   final Box<dynamic> settings;
 
-  static Future<HiveStorage> open() async {
-    await Hive.initFlutter();
+  /// Opens all boxes. Pass [path] to use a plain directory (tests); otherwise
+  /// the platform's application documents directory is used.
+  static Future<HiveStorage> open({String? path}) async {
+    if (path != null) {
+      Hive.init(path);
+    } else {
+      await Hive.initFlutter();
+    }
     final boxes = await Future.wait([
-      Hive.openBox<dynamic>(_watchlistsBox),
-      Hive.openBox<dynamic>(_walletBox),
-      Hive.openBox<dynamic>(_holdingsBox),
-      Hive.openBox<dynamic>(_ordersBox),
-      Hive.openBox<dynamic>(_settingsBox),
+      Hive.openBox<dynamic>(StorageKeys.watchlistsBox),
+      Hive.openBox<dynamic>(StorageKeys.walletBox),
+      Hive.openBox<dynamic>(StorageKeys.holdingsBox),
+      Hive.openBox<dynamic>(StorageKeys.ordersBox),
+      Hive.openBox<dynamic>(StorageKeys.settingsBox),
     ]);
     return HiveStorage._(boxes[0], boxes[1], boxes[2], boxes[3], boxes[4]);
   }

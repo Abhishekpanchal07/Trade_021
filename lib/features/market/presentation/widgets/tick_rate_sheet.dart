@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/entities/tick_rate.dart';
+import '../../../../core/constants/constants.dart';
 import '../bloc/market_bloc.dart';
 
 /// Debug control for the mock feed's tick rate.
@@ -11,10 +11,7 @@ class TickRateSheet extends StatelessWidget {
   static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
-        builder: (_) => BlocProvider.value(
-          value: context.read<MarketBloc>(),
-          child: const TickRateSheet(),
-        ),
+        builder: (_) => const TickRateSheet(),
       );
 
   @override
@@ -27,26 +24,28 @@ class TickRateSheet extends StatelessWidget {
       builder: (context, state) {
         final overall = state.ticksPerSecondPerStock * state.stocks.length;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.fromLTRB(AppDimens.space16, 0,
+              AppDimens.space16, AppDimens.space24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Feed tick rate', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
+              Text(AppStrings.feedTickRateTitle,
+                  style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppDimens.space4),
               Text(
-                '${state.ticksPerSecondPerStock} ticks/sec per stock '
-                '≈ $overall ticks/sec overall',
+                AppStrings.tickRateSummary(
+                    state.ticksPerSecondPerStock, overall),
                 style: theme.textTheme.bodySmall,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimens.space16),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppDimens.space8,
+                runSpacing: AppDimens.space8,
                 children: [
-                  for (final rate in TickRate.supported)
+                  for (final rate in AppConfig.supportedTickRates)
                     ChoiceChip(
-                      label: Text('$rate/s'),
+                      label: Text(AppStrings.tickRateChip(rate)),
                       selected: rate == state.ticksPerSecondPerStock,
                       onSelected: (_) => context
                           .read<MarketBloc>()
@@ -54,10 +53,10 @@ class TickRateSheet extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimens.space16),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Feed running'),
+                title: const Text(AppStrings.feedRunning),
                 value: state.isLive,
                 onChanged: (on) => context
                     .read<MarketBloc>()
