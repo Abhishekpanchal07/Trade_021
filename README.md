@@ -1,17 +1,96 @@
-# trade_021
+# Trade 021
 
-A new Flutter project.
+A simulated trading app in Flutter. It has four features: watchlists, live market prices, a Buy/Sell ticket and holdings with live P&L. A mock market-data feed powers all of them.
 
-## Getting Started
+```bash
+flutter pub get && flutter run
+```
 
-This project is a starting point for a Flutter application.
+You don't need any codegen, backend or other setup. Hive stores plain maps, so there is no `build_runner` step.
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter test      # 47 unit, bloc and widget tests
+flutter analyze   # clean
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Stack
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Concern          | Choice                                              |
+| ---------------- | --------------------------------------------------- |
+| State management | `flutter_bloc` (Blocs for event flows, Cubits for simple state) |
+| Local storage    | `hive_ce` (no generated adapters)                   |
+| Architecture     | Clean Architecture, feature-first                   |
+| Money            | Custom `Money` value type backed by integer paise   |
+
+## Folder structure
+
+```
+lib/
+├── main.dart
+├── app/                     # composition root, routes, tab shell, lifecycle
+├── core/
+│   ├── error/               # Failure hierarchy (domain-level, user-presentable)
+│   ├── money/               # Money: exact integer-paise arithmetic
+│   ├── navigation/          # route names + typed args (features never import each other's pages)
+│   ├── storage/             # Hive box ownership
+│   ├── theme/               # gain/loss colours as a ThemeExtension, tabular figures
+│   ├── utils/               # formatters, SerialExecutor, ValueStore
+│   └── widgets/
+└── features/
+    ├── market/              # Feature 2: mock feed + live prices
+    ├── watchlist/           # Feature 1
+    ├── trading/             # Feature 3: wallet, orders, PlaceOrder, ticket
+    └── portfolio/           # Feature 4: holdings + P&L
+        ├── domain/          # entities, repository interfaces, pure services/use cases
+        ├── data/            # Hive models + repository implementations
+        └── presentation/    # bloc/, pages/, widgets/
+```
+
+Dependencies always point inward: presentation → domain ← data. Only `app/injection.dart` knows the concrete implementations.
+
+## Key design decisions
+
+### Money and decimals
+* `Money` wraps an `int` number of **paise**. Prices, balances, order values and P&L never touch a `double`.
+* A holding stores its **total cost basis**, not a rounded average price. The average is derived for display only, so rounding never accumulates.
+* Sells release cost pro-rata, rounded half away from zero. A full exit releases exactly the remaining cost, with no residue.
+* Percentages are computed in integer basis points.
+* Formatting uses Indian digit grouping (`₹12,34,567.80`) and is done with integer arithmetic.
+
+### Mock feed and realtime behaviour
+* **`MockMarketFeed`** is a random walk in whole exchange ticks (₹0.05), with mild mean reversion and a ±20% circuit band. One timer wakes about every 16 ms and emits however many ticks are owed for the elapsed time. The fractional remainder carries over, so the rate stays accurate even when timers fire late. Each tick goes to a random stock, so arrivals are naturally bursty.
+* **Configurable tick rate**: Markets tab → ⚙ (tune icon). Choose 1, 2, 5, 10, 20 or 50 ticks/sec per stock; 50 means about 500 ticks/sec overall. The choice is persisted. The default is `TickRate.defaultPerStock` (2).
+* **`MarketRepository` is the single source of prices.** It updates its snapshot synchronously on every tick, so order execution always sees the true latest price. It then flushes the changed quotes as **one batch every 50 ms**. However fast the feed runs, the UI does at most about 20 updates/sec, and each one only touches symbols that changed.
+* **Selective rebuilds**: price cells use `LiveQuote`, a `BlocSelector` keyed by **symbol**, so a RELIANCE tick rebuilds only RELIANCE cells. A test asserts this.
+* `PriceFlash` compares against the price the cell last *displayed*, flashes green or red, and sits in a `RepaintBoundary`.
+* Only the visible tab is mounted, so offstage screens do no work on ticks. Returning to a tab reads the current bloc state, so prices are never stale.
+* The feed pauses while the app is backgrounded and resyncs its snapshot on resume.
+
+### Watchlists
+* Rows store **symbols only**; prices are always looked up live by symbol. Row keys are `watchlistId/symbol`, so:
+  * reordering moves a row's subscription and flash state with its stock;
+  * a removed stock's row is disposed, so it receives no more updates;
+  * two watchlists holding the same stock read the same quote.
+* Updates are optimistic (no flicker on drag) and then persisted. If the write fails, the bloc reloads from disk and shows an error.
+* A starter list is seeded only on first launch. Deleting every list leaves the app empty, even after a restart.
+
+### Orders
+* `PlaceOrder` reads the LTP **at execution time** from the repository, never the price shown in the UI. It runs inside a `SerialExecutor`, so two rapid submits can't both pass the same balance check (there is a test for this).
+* `OrderValidator` is shared by the ticket (live inline errors) and the use case (authoritative check).
+* Quantity input is deliberately permissive, so the ticket can explain *why* an input is wrong (fractional, negative, zero, non-numeric, over the limit) instead of silently ignoring keystrokes.
+* A sell credits the wallet with the proceeds and records realised P&L on the order.
+
+### Holdings
+* The holdings list, the summary card and the sort order all derive from the **same `MarketBloc` state**. In any frame, the summary equals the sum of the rows.
+* The list rebuilds only when the *sorted order* changes, for example when a row crosses from loss to gain. Each row rebuilds on its own ticks.
+* Sorting: P&L (default, high to low), value or symbol. Tap the active chip to flip direction. Ties break on symbol, so equal rows don't flicker.
+
+### Error handling
+* Corrupt or foreign Hive records are skipped, not fatal. Watchlist symbols that are no longer tradable are dropped on load.
+* Expected failures (`ValidationFailure`, `InsufficientFundsFailure`, …) are typed and shown inline or in a snackbar. Storage failures surface as messages.
+* Unknown route arguments or an unknown symbol show an error page, not a crash.
+
+## Assumptions
+* Market orders only, always filled in full at the LTP. No fees or slippage.
+* The wallet starts at ₹10,00,000. The maximum order size is 1,00,000 shares, which also keeps `qty × price` well inside 53-bit integers on web.
+* Tapping a holdings or watchlist row opens the ticket on **Buy**; switch to Sell on the ticket.
